@@ -314,7 +314,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const sc = key.shadow.camera;
   sc.left = -2;
   sc.right = 2;
-  sc.top = 2;
+  sc.top = 3; // room above the card for the strap's shadow up to the top of the page
   sc.bottom = -2;
   sc.near = 1;
   sc.far = 10;
@@ -444,6 +444,18 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   );
   strap.castShadow = true;
   scene.add(strap);
+  // Out-of-view strap above the hook point: the light comes from above, so the strap's shadow on the
+  // wall falls lower than the strap itself. This piece keeps that shadow running to the top of the page.
+  const LEAD = 0.8;
+  const leadGeo = new THREE.PlaneGeometry(LEAD, 0.08);
+  const leadUv = leadGeo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < leadUv.count; i++) {
+    leadUv.setX(i, (leadUv.getX(i) * LEAD) / 0.8);
+  }
+  const lead = new THREE.Mesh(leadGeo, strap.material);
+  lead.rotation.z = Math.PI / 2;
+  lead.castShadow = true;
+  scene.add(lead);
 
   // Physics: rope particles (last one is the ring) plus a card-bottom particle.
   // The strap behaves like a retractable badge reel: it pays out while pulled and winds back on release.
@@ -783,6 +795,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     // The strap comes from just above the top edge, as if hanging from something out of view.
     anchor.y = top + 0.02;
     hook.position.copy(anchor);
+    lead.position.set(anchor.x, anchor.y + LEAD / 2, 0);
     wake();
   };
   window.addEventListener('resize', resize);
