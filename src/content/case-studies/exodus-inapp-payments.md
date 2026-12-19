@@ -4,6 +4,7 @@ period: 2022-09
 org: Exodus
 tags: [Mobile, ios, android, react-native, debugging]
 visual: {"type": "flow", "title": "Buying without leaving the app", "steps": ["Tap buy", "App checks the browser version", "Pay inside the app", "Return to the wallet, crash fixed"]}
+art: phone-app
 impact: 4
 summary: "Buying crypto sent users out to an external browser and back. I moved the flow into the app, wrote native code to check browser versions on both platforms, and fixed an iOS crash on the way back."
 ---

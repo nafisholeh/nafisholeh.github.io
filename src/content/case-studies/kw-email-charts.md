@@ -4,6 +4,7 @@ period: 2020-06
 org: Keller Williams
 tags: [Email, html, frontend, documentation]
 visual: {"type": "stat", "value": "200,000", "label": "personal chart emails a week, built without a single image"}
+art: email-chart
 impact: 7
 summary: "A weekly report to about 200,000 real estate agents needed a personal bar chart in every email. I built the charts in pure HTML instead of images, solved about 28 email-client quirks, and turned the lessons into a guide other engineers used."
 ---

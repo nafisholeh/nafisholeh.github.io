@@ -4,6 +4,7 @@ period: 2022-05
 org: Exodus
 tags: [System design, node, rss, security, documentation]
 visual: {"type": "flow", "title": "From many feeds to one in-app list", "steps": ["Many feed formats", "One common shape", "Duplicates removed", "Unsafe HTML stripped", "News in the app"]}
+art: docs
 impact: 6
 summary: "I researched, designed, documented and built the server that brings crypto news into a wallet app, and worked with security, DevOps and legal on each decision."
 ---

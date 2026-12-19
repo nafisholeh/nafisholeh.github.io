@@ -4,6 +4,7 @@ period: 2020-06
 org: Keller Williams
 tags: [Speed, react, redux, maps]
 visual: {"type": "stat", "value": "100,000", "label": "shapes on one map, made smooth in time for a live demo"}
+art: map
 impact: 7
 summary: "Days before a company-wide agent event, the new market-centre map froze under 100,000 shapes and a 100,000-row catalogue. I found the redraws that caused it, made the map fluid, and the demo went ahead."
 ---

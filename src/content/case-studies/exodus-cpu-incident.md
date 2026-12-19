@@ -4,6 +4,7 @@ period: 2022-08
 org: Exodus
 tags: [Incident response, node, caching, cdn, debugging]
 visual: {"type": "bars", "title": "Server CPUs in use", "unit": "", "items": [{"label": "Normal", "value": 1, "display": "under 1"}, {"label": "Spike", "value": 30, "display": "about 30"}, {"label": "After the fix", "value": 1, "display": "about 1"}]}
+art: server-spike
 impact: 8
 summary: "A news service I built for a crypto wallet jumped from under one CPU to about 30 CPUs and 38 GB of memory, with no rise in traffic. I traced it to an image cache held in server memory, moved that work to the CDN, and brought usage back to normal."
 ---

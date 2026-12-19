@@ -4,6 +4,7 @@ period: 2018-11
 org: Muslimnesia
 tags: [Mobile, react-native, android, performance]
 visual: {"type": "bars", "title": "App start-up time", "unit": "", "items": [{"label": "Before", "value": 5, "display": "about 5 s"}, {"label": "After", "value": 0.5, "display": "about 0.5 s"}]}
+art: phone-app
 impact: 8
 summary: "After four slow months under a previous developer, I rebuilt a lifestyle app for Muslim users from scratch in two months. It reached more than 50,000 downloads and became a top-10 trending app."
 ---

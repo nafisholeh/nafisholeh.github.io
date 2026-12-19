@@ -4,6 +4,7 @@ period: 2021-06
 org: Keller Williams
 tags: [Leadership, frontend, code-review, mentoring]
 visual: {"type": "bars", "title": "My 6,000 contributions", "unit": "%", "items": [{"label": "Code reviews", "value": 56}, {"label": "Commits", "value": 25}, {"label": "Other", "value": 19}]}
+art: team
 impact: 8
 summary: "I was the lead engineer for ten of the thirty apps that about 200,000 agents use, and I led seven frontend engineers. More than half of my 6,000 contributions there were code reviews."
 ---

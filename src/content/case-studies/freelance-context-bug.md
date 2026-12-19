@@ -4,6 +4,7 @@ period: 2024-09
 org: Freelance
 tags: [Debugging, react, vite, monorepo]
 visual: {"type": "flow", "title": "Hypotheses, tested in order", "steps": ["Two copies of React installed?", "Router versions?", "Library build mode?", "Module resolution?", "Two Reacts in the build: dedupe fixed it"]}
+art: debug
 impact: 3
 summary: "In a client's monorepo, a shared React package worked in development but broke in production. I ruled out the usual causes one at a time and found that the build bundled React twice."
 ---

@@ -4,6 +4,7 @@ period: 2020-10
 org: Keller Williams
 tags: [Backend, gcp, pubsub, nestjs, reliability]
 visual: {"type": "flow", "title": "One rule for every failure", "steps": ["A vendor message arrives", "Our service is down: wait and retry", "The request is bad: log it and drop it", "The agent's timeline is updated"], "highlight": 3}
+art: batch
 impact: 5
 summary: "Activity from outside vendors had to reach each agent's contact timeline in near real time. I built the worker that moves it, and wrote down exactly which failures are retried and which are dropped."
 ---
