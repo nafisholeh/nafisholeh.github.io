@@ -356,15 +356,42 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   back.position.z = -DEPTH / 2 - 0.0055;
   back.rotation.y = Math.PI;
   const steel = new THREE.MeshStandardMaterial({ color: '#b9bec8', metalness: 1, roughness: 0.28 });
+  // Hardware chain, top of card upwards: holder clip, metal tab with a hole, split ring threaded
+  // through that hole, strap loop threaded through the ring, crimp that closes the strap end.
   const clip = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, 0.032), steel);
   clip.position.y = H / 2 - 0.015;
-  const tab = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.012), steel);
-  tab.position.y = H / 2 + 0.06;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.009, 12, 32), steel);
-  ring.position.y = H / 2 + 0.115;
+  const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 16), steel);
+  rivet.rotation.x = Math.PI / 2;
+  rivet.position.y = H / 2 - 0.015;
+  const tabShape = new THREE.Shape();
+  tabShape.moveTo(-0.032, 0);
+  tabShape.lineTo(0.032, 0);
+  tabShape.lineTo(0.032, 0.07);
+  tabShape.absarc(0, 0.07, 0.032, 0, Math.PI, false);
+  tabShape.lineTo(-0.032, 0);
+  const hole = new THREE.Path();
+  hole.absarc(0, 0.07, 0.014, 0, Math.PI * 2, true);
+  tabShape.holes.push(hole);
+  const tabGeo = new THREE.ExtrudeGeometry(tabShape, { depth: 0.008, bevelEnabled: false, curveSegments: 16 });
+  tabGeo.translate(0, 0, -0.004);
+  const tab = new THREE.Mesh(tabGeo, steel);
+  tab.position.y = H / 2 + 0.02;
+  const HOLE_Y = H / 2 + 0.09;
+  const R = 0.034;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0075, 12, 40), steel);
+  ring.position.y = HOLE_Y + R; // its lowest point passes through the tab's hole
+  ring.rotation.y = 1.15;
+  const strapColor = new THREE.MeshStandardMaterial({ color: '#353b58', roughness: 0.9 });
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.009, 10, 28), strapColor);
+  loop.position.y = HOLE_Y + 2 * R + 0.004; // wraps the ring's top
+  loop.rotation.y = 1.15 - Math.PI / 2;
+  loop.scale.set(1, 1.25, 0.55);
+  const crimp = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.05, 0.026), steel);
+  crimp.position.y = HOLE_Y + 2 * R + 0.045;
   const inner = new THREE.Group();
-  inner.add(body, front, back, clip, tab, ring);
-  inner.position.y = -H / 2 - 0.15;
+  inner.add(body, front, back, clip, rivet, tab, ring, loop, crimp);
+  // The strap's last particle sits at the top of the crimp.
+  inner.position.y = -(crimp.position.y + 0.025);
   inner.traverse((o) => {
     o.castShadow = true;
   });
@@ -412,7 +439,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const anchor = new THREE.Vector3(0, 1.1, 0);
   const pts = Array.from({ length: SEGMENTS + 1 }, (_, i) => new THREE.Vector3(0, anchor.y - SEG * i, 0));
   const prev = pts.map((p) => p.clone());
-  const CARD_LEN = H + 0.15;
+  const DROP = -inner.position.y; // strap end to card centre
+  const CARD_LEN = DROP + H / 2; // strap end to card bottom
   const RING = SEGMENTS;
   const bottom = new THREE.Vector3(0, pts[RING].y - CARD_LEN, 0);
   const bottomPrev = bottom.clone();
@@ -521,12 +549,12 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     card.quaternion.multiply(twistQ);
     card.position.copy(ring0);
     if (fake) {
-      fake.position.set(ring0.x - up.x * (H / 2 + 0.15) + 0.16, ring0.y - up.y * (H / 2 + 0.15) - 0.2, -0.45);
+      fake.position.set(ring0.x - up.x * DROP + 0.16, ring0.y - up.y * DROP - 0.2, -0.45);
       fake.rotation.z = Math.atan2(-up.x, up.y);
       fake.scale.x = Math.max(0.15, Math.abs(Math.cos(twist)));
     }
     // Light and its shadow box travel with the card, so the shadow works anywhere on the page.
-    key.target.position.copy(ring0).addScaledVector(up, -H / 2);
+    key.target.position.copy(ring0).addScaledVector(up, -DROP);
     key.position.copy(key.target.position).add(tmp.set(-1.6, 2.6, 4));
 
     // Reuse one curve and scratch vectors: no allocation per frame.
