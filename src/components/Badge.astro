@@ -21,7 +21,7 @@ const data = {
     <div class="badge-static" aria-hidden="true">
       <span class="badge-strap"></span>
       <div class="badge-card">
-        <span class="badge-mono">RN</span>
+        {site.photo ? <img class="badge-photo" src={site.photo} alt="" width="120" height="120" /> : <span class="badge-mono">RN</span>}
         <strong>{site.fullName}</strong>
         <span>{site.role}</span>
       </div>

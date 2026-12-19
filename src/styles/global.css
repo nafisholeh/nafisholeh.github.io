@@ -102,6 +102,7 @@ html.badge-dragging, html.badge-dragging * { cursor: grabbing !important; user-s
 .badge-strap { width: 20px; height: 120px; background: #232a5e; border-radius: 0 0 4px 4px; }
 .badge-card { width: 240px; padding: 28px 20px; border-radius: 14px; background: #f7f7f4; border: 1px solid #d5d8e0; box-shadow: 18px 24px 40px -22px rgba(15, 23, 42, 0.35); text-align: center; display: flex; flex-direction: column; gap: 6px; }
 .badge-mono { width: 72px; height: 84px; margin: 0 auto 10px; border-radius: 10px; background: #e6e8ef; color: #2f3a8f; font: 700 30px/84px var(--display); }
+.badge-photo { width: 120px; height: 120px; margin: 0 auto 10px; border-radius: 12px; object-fit: cover; }
 .badge-card strong { font-family: var(--display); font-size: 22px; }
 .badge-card span { color: #2f3a8f; font-size: 14px; font-weight: 600; }
 .badge-hint { margin: 0; font-size: 13px; color: var(--ink-soft); }
