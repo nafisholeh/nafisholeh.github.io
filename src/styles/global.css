@@ -92,10 +92,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 .btn-ghost { background: transparent; color: var(--accent); border: 1px solid #c9d0ef; }
 .btn-ghost:hover { background: var(--cool-bg); color: var(--accent-dark); }
-.badge-wrap { flex: 1 1 380px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.badge-stage { position: relative; width: 100%; height: 600px; border-radius: 28px; overflow: hidden;
-  background: radial-gradient(120% 85% at 42% 18%, #fbfbfa 0%, #f0f0ee 45%, #e4e5e9 100%);
-  box-shadow: inset 0 1px 0 #ffffff, inset 0 -40px 80px -40px rgba(15, 23, 42, 0.08); }
+.badge-wrap { position: relative; z-index: 0; }
+.badge-stage { position: relative; width: 100%; height: min(78vh, 600px); }
 .badge-canvas { position: absolute; inset: 0; display: block; }
 .badge-stage.is-3d .badge-static { display: none; }
 .badge-static { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 24px; }
@@ -105,9 +103,36 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .badge-card strong { font-family: var(--display); font-size: 22px; }
 .badge-card span { color: #2f3a8f; font-size: 14px; font-weight: 600; }
 .badge-hint { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.badge-hint { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-size: 13px; color: var(--ink-soft); pointer-events: none; }
+
+/* Home: the studio wall is the whole page; content sits on top of it. */
+body.home { background: #ecedf0; }
+body.home::before { content: ''; position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(110% 80% at 25% 15%, #fbfbfa 0%, #f0f0ee 45%, #e3e4e8 100%); }
+body.home .nav-wrap { position: relative; z-index: 2; }
+body.home .home-main { position: relative; z-index: 1; }
+body.home .card { background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-color: rgba(15, 23, 42, 0.08); }
+body.home .foot { border-top-color: rgba(15, 23, 42, 0.08); }
+.hero-actions .btn-ghost { background: rgba(255, 255, 255, 0.6); }
+
+/* Wide screens: badge large and fixed on the left, content scrolls on the right. */
+@media (min-width: 960px) {
+  body.home .badge-wrap { position: fixed; top: 0; left: 0; bottom: 0; width: 44vw; }
+  body.home .badge-stage { height: 100vh; }
+  body.home .badge-hint { bottom: 28px; }
+  body.home .home-main { margin-left: 44vw; max-width: 760px; padding: 0 48px 0 24px; }
+  body.home .hero { padding-top: 48px; }
+  body.home .cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  body.home .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Phones and tablets: badge hangs at the top, everything flows below it. */
+@media (max-width: 959px) {
+  body.home .badge-stage { height: min(72vh, 560px); }
+  .hero { padding-top: 8px; }
+}
 @media (max-width: 720px) {
-  .hero { flex-direction: column-reverse; align-items: stretch; gap: 36px; padding-bottom: 8px; }
-  .badge-stage { height: 480px; border-radius: 22px; }
+  .hero { gap: 0; padding-bottom: 8px; }
   .hero-role { margin-bottom: 12px; font-size: 14px; }
   .hero h1 { margin-bottom: 18px; line-height: 1.12; }
   .hero p { line-height: 1.7; }

@@ -11,8 +11,9 @@ const work = (await getCollection('work')).sort(
 const published = new Set(work.map((w) => w.id));
 const metrics = site.metrics.filter((m) => published.has(m.source));
 ---
-<Base title={`${site.fullName} · Software engineer`} description={site.intro}>
-  <main class="wrap">
+<Base title={`${site.fullName} · Software engineer`} description={site.intro} home>
+  <Badge />
+  <main class="wrap home-main">
     <section class="hero">
       <div class="hero-text">
         <p class="hero-role">{site.fullName} · {site.role}</p>
@@ -24,7 +25,6 @@ const metrics = site.metrics.filter((m) => published.has(m.source));
           <a class="btn btn-ghost" href={site.links.github}>GitHub</a>
         </div>
       </div>
-      <Badge />
     </section>
     {metrics.length > 0 && (
       <div class="metrics">

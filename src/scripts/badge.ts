@@ -523,7 +523,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     camera.aspect = width / Math.max(height, 1);
-    camera.position.set(0, 0, width < 520 ? 5.4 : 4.8);
+    camera.position.set(0, 0, width < 520 ? 5.0 : 5.3);
     camera.updateProjectionMatrix();
     // Hook sits just below the top edge of the stage.
     const top = camera.position.z * Math.tan(THREE.MathUtils.degToRad(15));

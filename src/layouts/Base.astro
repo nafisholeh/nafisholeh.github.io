@@ -6,8 +6,9 @@ interface Props {
   title: string;
   description: string;
   reader?: boolean;
+  home?: boolean;
 }
-const { title, description, reader = false } = Astro.props;
+const { title, description, reader = false, home = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -26,8 +27,8 @@ const { title, description, reader = false } = Astro.props;
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap"
     />
   </head>
-  <body class={reader ? 'reader' : ''}>
-    <div class="wrap">
+  <body class={reader ? 'reader' : home ? 'home' : ''}>
+    <div class="wrap nav-wrap">
       <nav class="nav" aria-label="Main">
         <a class="brand" href="/">{site.name}<span>.</span></a>
         <div class="nav-links">
