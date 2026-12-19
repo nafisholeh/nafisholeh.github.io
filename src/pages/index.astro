@@ -31,7 +31,7 @@ const metrics = site.metrics.filter((m) => published.has(m.source));
         {work.map((w) => (
           <a class="card" href={`/work/${w.id}/`}>
             {w.data.draft && <span class="draft">Draft · local only</span>}
-            <span class="tag">{w.data.tags[0] ?? 'Engineering'} · {w.data.period.slice(0, 4)}</span>
+            <span class="tag">{w.data.org} · {w.data.tags[0] ?? 'Engineering'} · {w.data.period.slice(0, 4)}</span>
             <h2>{w.data.title}</h2>
             <p>{w.data.summary}</p>
           </a>

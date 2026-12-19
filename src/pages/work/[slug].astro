@@ -14,7 +14,7 @@ const tag = entry.data.tags[0] ?? 'Engineering';
 ---
 <Base title={entry.data.title} description={entry.data.summary} reader>
   <article class="article">
-    <p class="kicker">Case study · {tag} · {entry.data.period.slice(0, 4)}</p>
+    <p class="kicker">{entry.data.org} · {tag} · {entry.data.period.slice(0, 4)}</p>
     <h1>{entry.data.title}</h1>
     <div class="prose"><Content /></div>
     <p><a href="/#work">← All case studies</a></p>
