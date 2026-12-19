@@ -16,7 +16,7 @@ export interface BadgeData {
 
 const W = 0.86;
 const H = 1.36;
-const ROPE_LEN = 1.0;
+const ROPE_LEN = 0.92;
 const SEGMENTS = 12;
 const SEG = ROPE_LEN / SEGMENTS;
 const GRAVITY_Y = -9.8;
@@ -262,19 +262,21 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     document.fonts.load('500 40px Inter'),
   ]).catch(() => undefined);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  // Full-screen overlay: cap resolution so dragging stays at full frame rate on laptops and phones.
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  // Phones and touch devices get a light path: no real-time shadow map, simpler materials,
+  // a canvas that scrolls with the page instead of re-rendering on every scroll.
+  const lite = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 960;
+  const renderer = new THREE.WebGLRenderer({ antialias: !lite || window.devicePixelRatio < 2, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.5 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !lite;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `ID badge: ${d.name.join(' ')}, ${d.role}. Drag it, or tap it to flip.`);
   // Full-viewport overlay above the page; it never takes clicks itself (window listeners do).
-  canvas.className = 'badge-overlay';
+  canvas.className = lite ? 'badge-overlay badge-overlay-lite' : 'badge-overlay';
   document.body.appendChild(canvas);
 
   const scene = new THREE.Scene();
@@ -286,7 +288,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   // Soft key light from upper left casts the shadow onto the wall behind.
   const key = new THREE.DirectionalLight('#ffffff', 1.15);
   key.position.set(-1.6, 2.6, 4);
-  key.castShadow = true;
+  key.castShadow = !lite;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.bias = -0.0004;
   const sc = key.shadow.camera;
@@ -303,21 +305,25 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   scene.add(wall);
 
   // Card.
-  const pvc = new THREE.MeshPhysicalMaterial({ color: '#f3f3ef', roughness: 0.42, clearcoat: 0.25 });
+  const pvc = lite
+    ? new THREE.MeshStandardMaterial({ color: '#f3f3ef', roughness: 0.42 })
+    : new THREE.MeshPhysicalMaterial({ color: '#f3f3ef', roughness: 0.42, clearcoat: 0.25 });
   const body = new THREE.Mesh(roundedCard(), pvc);
   const faceMat = (c: HTMLCanvasElement) => {
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
 
-    return new THREE.MeshPhysicalMaterial({
-      map: t,
-      transparent: true,
-      alphaTest: 0.5,
-      roughness: 0.45,
-      clearcoat: 0.12,
-      clearcoatRoughness: 0.4,
-    });
+    return lite
+      ? new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, roughness: 0.45 })
+      : new THREE.MeshPhysicalMaterial({
+          map: t,
+          transparent: true,
+          alphaTest: 0.5,
+          roughness: 0.45,
+          clearcoat: 0.12,
+          clearcoatRoughness: 0.4,
+        });
   };
   const photo = d.photo
     ? await new Promise<HTMLImageElement | undefined>((ok) => {
@@ -365,7 +371,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   scene.add(hook);
 
   // Strap: a flat ribbon rebuilt along the rope each frame.
-  const STRIP = 72;
+  const STRIP = lite ? 40 : 72;
   const strapGeo = new THREE.BufferGeometry();
   const sPos = new Float32Array((STRIP + 1) * 2 * 3);
   const sUv = new Float32Array((STRIP + 1) * 2 * 2);
@@ -404,7 +410,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
   const integrate = (p: THREE.Vector3, q: THREE.Vector3, dt: number) => {
     // A little extra air drag only while the reel is still winding in after a long pull.
-    const damp = !grabbed && segLen > SEG * 1.2 ? 0.972 : 0.986;
+    const damp = !grabbed && segLen > SEG * 1.2 ? 0.972 : 0.988;
     const vx = (p.x - q.x) * damp;
     const vy = (p.y - q.y) * damp;
     const vz = (p.z - q.z) * 0.95;
@@ -424,7 +430,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   function step(dt: number) {
     // Reel: pays out only past the strap's natural reach, winds back gently (no yank).
     if (grabbed) {
-      segLen = Math.max(segLen, SEG, (anchor.distanceTo(grabTarget) / SEGMENTS) * 1.02);
+      const want = Math.max(SEG, (anchor.distanceTo(grabTarget) / SEGMENTS) * 1.02);
+      segLen += (want - segLen) * 0.5;
     } else if (segLen > SEG) {
       segLen = Math.max(SEG, segLen - (segLen - SEG) * 0.02 - 0.0004);
     }
@@ -436,7 +443,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     integrate(bottom, bottomPrev, dt);
     if (grabbed) {
       prev[RING].copy(pts[RING]);
-      pts[RING].lerp(grabTarget, 0.7);
+      pts[RING].lerp(grabTarget, 0.45);
     }
     for (let k = 0; k < 18; k++) {
       pts[0].copy(anchor);
@@ -460,6 +467,32 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const basis = new THREE.Matrix4();
   const twistQ = new THREE.Quaternion();
   const side = new THREE.Vector3();
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const sp = new THREE.Vector3();
+  const st = new THREE.Vector3();
+  // Lite path: a pre-blurred shadow card that follows the badge, instead of a shadow map.
+  const fake = (() => {
+    if (!lite) {
+      return undefined;
+    }
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 360;
+    const x = c.getContext('2d')!;
+    x.filter = 'blur(18px)';
+    x.fillStyle = 'rgba(15,23,42,1)';
+    x.beginPath();
+    x.roundRect(40, 40, 176, 280, 16);
+    x.fill();
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(W * 1.45, H * 1.4),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.2, depthWrite: false }),
+    );
+    m.position.z = -0.45;
+    scene.add(m);
+
+    return m;
+  })();
   function place() {
     const ring0 = pts[RING];
     up.subVectors(ring0, bottom).normalize();
@@ -470,16 +503,22 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     twistQ.setFromAxisAngle(yAxis, twist);
     card.quaternion.multiply(twistQ);
     card.position.copy(ring0);
+    if (fake) {
+      fake.position.set(ring0.x - up.x * (H / 2 + 0.15) + 0.16, ring0.y - up.y * (H / 2 + 0.15) - 0.2, -0.45);
+      fake.rotation.z = Math.atan2(-up.x, up.y);
+      fake.scale.x = Math.max(0.15, Math.abs(Math.cos(twist)));
+    }
     // Light and its shadow box travel with the card, so the shadow works anywhere on the page.
     key.target.position.copy(ring0).addScaledVector(up, -H / 2);
     key.position.copy(key.target.position).add(tmp.set(-1.6, 2.6, 4));
 
-    const curve = new THREE.CatmullRomCurve3(pts.slice(0, RING + 1));
+    // Reuse one curve and scratch vectors: no allocation per frame.
+    curve.points = pts;
     const len = segLen * SEGMENTS;
     for (let i = 0; i <= STRIP; i++) {
       const t = i / STRIP;
-      const p = curve.getPoint(t);
-      const tan = curve.getTangent(t);
+      const p = curve.getPoint(t, sp);
+      const tan = curve.getTangent(t, st);
       side.crossVectors(tan, zAxis).normalize().multiplyScalar(0.04);
       sPos.set([p.x - side.x, p.y - side.y, p.z - side.z, p.x + side.x, p.y + side.y, p.z + side.z], i * 6);
       const u = (t * len) / 0.8;
@@ -500,7 +539,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   let swallowClick = false;
   const root = document.documentElement;
   const pick = (ev: { clientX: number; clientY: number }) => {
-    ndc.set((ev.clientX / window.innerWidth) * 2 - 1, -(ev.clientY / window.innerHeight) * 2 + 1);
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
   };
   const hitCard = (ev: { clientX: number; clientY: number }) => {
@@ -520,6 +560,12 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
         return;
       }
       ev.preventDefault();
+      canvas.style.pointerEvents = 'auto';
+      try {
+        canvas.setPointerCapture(ev.pointerId);
+      } catch {
+        // capture is best effort
+      }
       down = { x: ev.clientX, y: ev.clientY, t: performance.now() };
       lastX = ev.clientX;
       grabbed = true;
@@ -559,6 +605,10 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     grabbed = false;
     swallowClick = true;
     root.classList.remove('badge-dragging');
+    canvas.style.pointerEvents = '';
+    if (canvas.hasPointerCapture?.(ev.pointerId)) {
+      canvas.releasePointerCapture(ev.pointerId);
+    }
     if (down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6 && performance.now() - down.t < 350) {
       flipped = !flipped;
       twistVel += flipped ? 3 : -3;
@@ -568,6 +618,9 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
+  canvas.addEventListener('lostpointercapture', (ev) => release(ev));
+  // Window lost focus mid-drag (alt-tab, release outside without capture): let go.
+  window.addEventListener('blur', () => release(new PointerEvent('pointerup')));
   // The click that ends a drag or tap on the card must not reach the link underneath.
   window.addEventListener(
     'click',
@@ -626,13 +679,14 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   // let it scroll away with the page.
   let wide = true;
   let worldPerPx = 0.003;
-  let hookBaseY = 1;
-  const placeHook = () => {
-    anchor.y = wide ? hookBaseY : hookBaseY + window.scrollY * worldPerPx;
-    hook.position.copy(anchor);
-  };
+  let lastWidth = 0;
   const resize = () => {
     const width = window.innerWidth;
+    // Phones fire resize when the address bar shows or hides: ignore height-only changes there.
+    if (lite && width === lastWidth) {
+      return;
+    }
+    lastWidth = width;
     const height = window.innerHeight;
     renderer.setSize(width, height, false);
     canvas.style.width = `${width}px`;
@@ -646,22 +700,12 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     const stage = host.getBoundingClientRect();
     const hookPx = wide ? stage.left + stage.width / 2 : width / 2;
     anchor.x = (hookPx - width / 2) * worldPerPx;
-    // The strap comes from above the top edge, as if hanging from something out of view.
-    hookBaseY = top + 0.04;
-    placeHook();
+    // The strap comes from just above the top edge, as if hanging from something out of view.
+    anchor.y = top + 0.02;
+    hook.position.copy(anchor);
     wake();
   };
   window.addEventListener('resize', resize);
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!wide) {
-        placeHook();
-        wake();
-      }
-    },
-    { passive: true },
-  );
   resize();
   // Start already hanging straight under the hook, so nothing moves until touched.
   pts.forEach((p, i) => {

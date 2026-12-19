@@ -95,6 +95,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .badge-wrap { position: relative; z-index: 0; }
 .badge-stage { position: relative; width: 100%; height: min(78vh, 600px); }
 .badge-overlay { position: fixed; inset: 0; z-index: 20; display: block; pointer-events: none; }
+/* Phones: the canvas sits at the top of the page and scrolls with it, so scrolling never redraws 3D. */
+.badge-overlay-lite { position: absolute; top: 0; left: 0; right: auto; bottom: auto; }
 html.badge-hover, html.badge-hover * { cursor: grab !important; }
 html.badge-dragging, html.badge-dragging * { cursor: grabbing !important; user-select: none; }
 .badge-stage.is-3d .badge-static { display: none; }
