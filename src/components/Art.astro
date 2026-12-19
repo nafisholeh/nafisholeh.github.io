@@ -5,13 +5,13 @@ interface Props {
   label: string;
 }
 const { name = 'idea', label } = Astro.props;
-const I = '#3442a0'; // indigo
-const S = '#3f4563'; // slate
-const A = '#e09b3d'; // amber
-const L = '#c9cfe6'; // light line
-const W = '#ffffff';
+const I = '#2e5b5f'; // petrol
+const S = '#3d423e'; // graphite
+const A = '#b4532f'; // oxide
+const L = '#d6cfc0'; // light line
+const W = '#faf7f0';
 const warm = ['export', 'phone-code', 'team', 'map', 'email-chart', 'batch', 'database', 'docs', 'idea', 'cloud-lock', 'leads-alert'].includes(name);
-const bg = warm ? '#fff4e5' : '#eef0fb';
+const bg = warm ? '#f3e3d8' : '#e1eae7';
 
 const art: Record<string, string> = {
   'ai-tester': `
@@ -94,7 +94,7 @@ const art: Record<string, string> = {
     <rect x="138" y="98" width="170" height="40" rx="10" fill="${W}" stroke="${L}" stroke-width="3"/>
     <path d="M330 170 h60" stroke="${S}" stroke-width="8" stroke-linecap="round"/><path d="M378 154 l18 16 l-18 16" stroke="${S}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M440 140 q0 -40 40 -40 q40 0 40 40 v36 l16 22 h-112 l16 -22 z" fill="${I}"/><circle cx="480" cy="212" r="13" fill="${I}"/>
-    <circle cx="518" cy="108" r="18" fill="${A}"/><text x="518" y="115" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="${W}" text-anchor="middle">1</text>`,
+    <circle cx="518" cy="108" r="18" fill="${A}"/><text x="518" y="115" font-family="Martian Mono, monospace" font-size="20" font-weight="700" fill="${W}" text-anchor="middle">1</text>`,
   database: `
     ${[0, 1].map((k) => { const x = 170 + k * 220; return `<ellipse cx="${x}" cy="90" rx="70" ry="22" fill="${k ? I : S}"/><rect x="${x - 70}" y="90" width="140" height="120" fill="${k ? I : S}"/><ellipse cx="${x}" cy="210" rx="70" ry="22" fill="${k ? I : S}"/><ellipse cx="${x}" cy="90" rx="70" ry="22" fill="${W}" opacity="0.18"/>`; }).join('')}
     <path d="M262 150 h80" stroke="${S}" stroke-width="8" stroke-linecap="round"/><path d="M330 134 l18 16 l-18 16" stroke="${S}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>

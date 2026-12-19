@@ -23,9 +23,9 @@ const SEG = ROPE_LEN / SEGMENTS;
 const GRAVITY_Y = -9.8;
 const TEX_W = 1024;
 const TEX_H = Math.round((TEX_W * H) / W);
-const INK = '#14161c';
-const SOFT = '#5b6170';
-const ACCENT = '#2f3a8f';
+const INK = '#1f2320';
+const SOFT = '#5d625b';
+const ACCENT = '#a8452a';
 const DEPTH = 0.024;
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -42,7 +42,7 @@ function face(paint: (ctx: CanvasRenderingContext2D) => void) {
   rr(ctx, 0, 0, TEX_W, TEX_H, 56);
   ctx.save();
   ctx.clip();
-  ctx.fillStyle = '#f7f7f4';
+  ctx.fillStyle = '#faf7f0';
   ctx.fillRect(0, 0, TEX_W, TEX_H);
   paint(ctx);
   ctx.restore();
@@ -67,9 +67,9 @@ function barcode(ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
 
 // Photo-led front, after the reference: photo with a curved cut-out holding the mark, bold name,
 // role pill, label rows, barcode, corner wave.
-const SLATE = '#3f4563';
+const SLATE = '#2e5b5f';
 function slot(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = '#d9dce4';
+  ctx.fillStyle = '#ddd6c9';
   rr(ctx, TEX_W / 2 - 90, 26, 180, 30, 15);
   ctx.fill();
 }
@@ -94,7 +94,7 @@ function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: string, si
 
 function drawFront(d: BadgeData, photo?: HTMLImageElement) {
   return face((ctx) => {
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#faf7f0';
     ctx.fillRect(0, 0, TEX_W, TEX_H);
     slot(ctx);
 
@@ -115,19 +115,19 @@ function drawFront(d: BadgeData, photo?: HTMLImageElement) {
       ctx.drawImage(photo, px + (pw - w) / 2, py + (ph - h) * 0.8, w, h);
     } else {
       const g = ctx.createLinearGradient(px, py, px + pw, py + ph);
-      g.addColorStop(0, '#59627f');
-      g.addColorStop(1, '#a7b0c6');
+      g.addColorStop(0, '#4f6b6c');
+      g.addColorStop(1, '#b9c6c2');
       ctx.fillStyle = g;
       ctx.fillRect(px, py, pw, ph);
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.textAlign = 'center';
-      ctx.font = '700 260px "Space Grotesk", sans-serif';
+      ctx.font = '700 260px "Schibsted Grotesk", sans-serif';
       ctx.fillText(d.monogram, TEX_W / 2 + 90, py + 450);
     }
     ctx.restore();
 
     // White cut-out over the photo's lower left.
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#faf7f0';
     ctx.beginPath();
     ctx.moveTo(0, 671);
     ctx.lineTo(400, 671);
@@ -141,13 +141,13 @@ function drawFront(d: BadgeData, photo?: HTMLImageElement) {
     ctx.beginPath();
     ctx.arc(140, 752, 44, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#faf7f0';
     ctx.textAlign = 'center';
-    ctx.font = '700 50px "Space Grotesk", sans-serif';
+    ctx.font = '700 50px "Schibsted Grotesk", sans-serif';
     ctx.fillText('N', 140, 770);
     ctx.fillStyle = SLATE;
     ctx.textAlign = 'left';
-    ctx.font = '600 42px "Space Grotesk", sans-serif';
+    ctx.font = '600 42px "Schibsted Grotesk", sans-serif';
     ctx.fillText('Nafis', 202, 744);
     ctx.fillText('Engineering', 202, 790);
 
@@ -155,13 +155,14 @@ function drawFront(d: BadgeData, photo?: HTMLImageElement) {
     ctx.fillStyle = SLATE;
     ctx.textAlign = 'center';
     const full = d.name.join(' ');
-    fitFont(ctx, full, '700', 88, '"Space Grotesk", sans-serif', TEX_W - 120);
+    fitFont(ctx, full, '700', 88, '"Schibsted Grotesk", sans-serif', TEX_W - 120);
     ctx.fillText(full, TEX_W / 2, 962);
-    ctx.font = '700 50px Inter, sans-serif';
+    ctx.font = '700 50px "Schibsted Grotesk", sans-serif';
     const rw = ctx.measureText(d.role).width + 72;
+    ctx.fillStyle = ACCENT;
     rr(ctx, TEX_W / 2 - rw / 2, 1000, rw, 82, 20);
     ctx.fill();
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#faf7f0';
     ctx.fillText(d.role, TEX_W / 2, 1058);
 
     // Label rows.
@@ -169,9 +170,9 @@ function drawFront(d: BadgeData, photo?: HTMLImageElement) {
       const y = 1180 + i * 66;
       ctx.textAlign = 'left';
       ctx.fillStyle = SLATE;
-      ctx.font = '700 44px Inter, sans-serif';
+      ctx.font = '700 44px "Schibsted Grotesk", sans-serif';
       ctx.fillText(f.label, 104, y);
-      fitFont(ctx, `: ${f.value}`, '400', 44, 'Inter, sans-serif', TEX_W - 70 - 320);
+      fitFont(ctx, `: ${f.value}`, '400', 44, '"Schibsted Grotesk", sans-serif', TEX_W - 70 - 320);
       ctx.fillText(`: ${f.value}`, 320, y);
     });
 
@@ -182,15 +183,15 @@ function drawFront(d: BadgeData, photo?: HTMLImageElement) {
 
 function drawBack(d: BadgeData) {
   return face((ctx) => {
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#faf7f0';
     ctx.fillRect(0, 0, TEX_W, TEX_H);
     slot(ctx);
     ctx.textAlign = 'center';
     ctx.fillStyle = SLATE;
-    ctx.font = '700 68px "Space Grotesk", sans-serif';
+    ctx.font = '700 68px "Schibsted Grotesk", sans-serif';
     ctx.fillText('Scan to connect', TEX_W / 2, 210);
-    ctx.fillStyle = '#6b7186';
-    ctx.font = '500 40px Inter, sans-serif';
+    ctx.fillStyle = '#5d625b';
+    ctx.font = '500 40px "Schibsted Grotesk", sans-serif';
     ctx.fillText('Point your phone camera here', TEX_W / 2, 275);
 
     // QR code with a white quiet zone, dark slate modules.
@@ -200,13 +201,13 @@ function drawBack(d: BadgeData) {
     const qs = cell * (n + 8);
     const qx = (TEX_W - qs) / 2;
     const qy = 340;
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#faf7f0';
     rr(ctx, qx, qy, qs, qs, 28);
     ctx.fill();
-    ctx.strokeStyle = '#d5d8e0';
+    ctx.strokeStyle = '#dcd5c7';
     ctx.lineWidth = 4;
     ctx.stroke();
-    ctx.fillStyle = '#1d2133';
+    ctx.fillStyle = '#1f2320';
     d.qr.forEach((row, r) => {
       for (let c = 0; c < n; c++) {
         if (row[c] === '1') {
@@ -216,10 +217,10 @@ function drawBack(d: BadgeData) {
     });
 
     ctx.fillStyle = SLATE;
-    ctx.font = '600 40px Inter, sans-serif';
+    ctx.font = '600 40px "Schibsted Grotesk", sans-serif';
     ctx.fillText('LinkedIn', TEX_W / 2, qy + qs + 80);
-    ctx.fillStyle = '#6b7186';
-    ctx.font = '500 34px Inter, sans-serif';
+    ctx.fillStyle = '#5d625b';
+    ctx.font = '500 34px "Schibsted Grotesk", sans-serif';
     ctx.fillText(d.qrLabel, TEX_W / 2, qy + qs + 132);
     cornerWave(ctx);
   });
@@ -231,19 +232,19 @@ function strapTexture(text: string) {
   c.width = 1024;
   c.height = 96;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#353b58';
+  ctx.fillStyle = '#2a4a4d';
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.globalAlpha = 0.12;
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#faf7f0';
   for (let y = 0; y < c.height; y += 4) {
     ctx.fillRect(0, y, c.width, 1);
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#272c44';
+  ctx.fillStyle = '#1e3739';
   ctx.fillRect(0, 0, c.width, 6);
   ctx.fillRect(0, c.height - 6, c.width, 6);
-  ctx.fillStyle = '#d9ddf5';
-  ctx.font = '600 38px "Space Grotesk", sans-serif';
+  ctx.fillStyle = '#e9e1d2';
+  ctx.font = '600 38px "Schibsted Grotesk", sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 24, 50);
   const t = new THREE.CanvasTexture(c);
@@ -274,9 +275,10 @@ function roundedCard() {
 
 export async function mountBadge(host: HTMLElement, d: BadgeData) {
   await Promise.all([
-    document.fonts.load('700 88px "Space Grotesk"'),
-    document.fonts.load('600 46px Inter'),
-    document.fonts.load('500 40px Inter'),
+    document.fonts.load('700 88px "Schibsted Grotesk"'),
+    document.fonts.load('600 46px "Schibsted Grotesk"'),
+    document.fonts.load('500 40px "Schibsted Grotesk"'),
+    document.fonts.load('400 44px "Schibsted Grotesk"'),
   ]).catch(() => undefined);
 
   // Phones and touch devices get a light path: no real-time shadow map, simpler materials,
@@ -323,8 +325,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
   // Card.
   const pvc = lite
-    ? new THREE.MeshStandardMaterial({ color: '#f3f3ef', roughness: 0.42 })
-    : new THREE.MeshPhysicalMaterial({ color: '#f3f3ef', roughness: 0.42, clearcoat: 0.25 });
+    ? new THREE.MeshStandardMaterial({ color: '#f6f2e9', roughness: 0.42 })
+    : new THREE.MeshPhysicalMaterial({ color: '#f6f2e9', roughness: 0.42, clearcoat: 0.25 });
   const body = new THREE.Mesh(roundedCard(), pvc);
   const faceMat = (c: HTMLCanvasElement) => {
     const t = new THREE.CanvasTexture(c);
@@ -381,7 +383,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0075, 12, 40), steel);
   ring.position.y = HOLE_Y + R; // its lowest point passes through the tab's hole
   ring.rotation.y = 1.15;
-  const strapColor = new THREE.MeshStandardMaterial({ color: '#353b58', roughness: 0.9 });
+  const strapColor = new THREE.MeshStandardMaterial({ color: '#2a4a4d', roughness: 0.9 });
   // Strap-end hardware lives with the strap, not the card: it points wherever the strap points.
   // The split ring is the free pivot between the two, as on a real lanyard.
   const loop = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.009, 10, 28), strapColor);
