@@ -13,9 +13,9 @@ export const site = {
     { value: '50,000+', label: 'app downloads' },
   ],
   // Case studies shown first on the home page, in this order. The rest sit behind "Show all".
-  featured: ['muslimnesia-rebuild', 'kw-map-demo', 'exodus-cloud-backup', 'kw-team-lead'],
+  featured: ['kw-map-demo', 'exodus-cloud-backup', 'muslimnesia-rebuild'],
   // PostHog project key (public by design, safe to commit). Empty = no analytics.
-  analytics: { key: '', apiHost: 'https://us.i.posthog.com', domain: 'nafisholeh.github.io' },
+  analytics: { key: 'phc_quhYW6wUG3688o32CQzuPPvkEHGFQeVbRLsdM90ZmvD', apiHost: 'https://us.i.posthog.com', domain: 'nafisholeh.github.io' },
   links: {
     github: 'https://github.com/nafisholeh',
     linkedin: 'https://www.linkedin.com/in/rachmad-nafisholeh/',
