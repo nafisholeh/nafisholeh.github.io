@@ -110,7 +110,8 @@ function drawFront(d: BadgeData, photo?: HTMLImageElement) {
       const scale = Math.max(pw / photo.width, ph / photo.height);
       const w = photo.width * scale;
       const h = photo.height * scale;
-      ctx.drawImage(photo, px + (pw - w) / 2, py + (ph - h) * 0.25, w, h);
+      // Crop from lower down so the face sits higher and clears the curved cut-out.
+      ctx.drawImage(photo, px + (pw - w) / 2, py + (ph - h) * 0.8, w, h);
     } else {
       const g = ctx.createLinearGradient(px, py, px + pw, py + ph);
       g.addColorStop(0, '#59627f');
