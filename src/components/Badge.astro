@@ -1,37 +1,32 @@
 ---
 import { site } from '../site';
 
-const links = [
-  { label: 'GitHub', href: site.links.github },
-  { label: 'LinkedIn', href: site.links.linkedin },
-  { label: 'Download CV', href: site.links.cv },
-].filter((l) => l.href);
 const data = {
   name: ['Rachmad', 'Nafisholeh'],
   role: site.role,
-  line: site.badgeLine,
   monogram: 'RN',
-  links,
+  fields: [
+    { label: 'Since', value: '2016' },
+    { label: 'Focus', value: 'Web · Mobile · Backend' },
+    { label: 'Portfolio', value: 'nafisholeh.github.io' },
+  ],
   metrics: site.badgeMetrics,
+  site: 'nafisholeh.github.io',
   ribbon: 'NAFISHOLEH  ·  SOFTWARE ENGINEER  ·  ',
 };
 ---
 <div class="badge-wrap">
   <div class="badge-stage" id="badge" data-badge={JSON.stringify(data)}>
-    <div class="badge-static">
-      <span class="badge-strap" aria-hidden="true"></span>
+    <div class="badge-static" aria-hidden="true">
+      <span class="badge-strap"></span>
       <div class="badge-card">
-        <span class="badge-mono" aria-hidden="true">RN</span>
+        <span class="badge-mono">RN</span>
         <strong>{site.fullName}</strong>
         <span>{site.role}</span>
-        <span class="badge-line">{site.badgeLine}</span>
       </div>
     </div>
   </div>
-  <p class="badge-links">
-    {links.map((l) => <a href={l.href}>{l.label}</a>)}
-    <span class="badge-hint" aria-hidden="true">Drag the badge · tap it to flip</span>
-  </p>
+  <p class="badge-hint" aria-hidden="true">Drag the badge, or tap it to flip</p>
 </div>
 
 <script>

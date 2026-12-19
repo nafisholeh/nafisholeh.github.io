@@ -18,6 +18,11 @@ const metrics = site.metrics.filter((m) => published.has(m.source));
         <p class="hero-role">{site.fullName} · {site.role}</p>
         <h1>{site.headline}</h1>
         <p>{site.intro}</p>
+        <div class="hero-actions">
+          {site.links.cv && <a class="btn" href={site.links.cv}>Download CV</a>}
+          {site.links.linkedin && <a class="btn btn-ghost" href={site.links.linkedin}>LinkedIn</a>}
+          <a class="btn btn-ghost" href={site.links.github}>GitHub</a>
+        </div>
       </div>
       <Badge />
     </section>

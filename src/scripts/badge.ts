@@ -1,162 +1,174 @@
-// Hanging lanyard badge: Verlet rope + rigid card, drag to pull, click a link area, click elsewhere to flip.
+// Lanyard ID badge hanging from a wall hook: Verlet rope + rigid card, soft studio light and a cast shadow.
+// Drag to pull it, release to let it swing, tap to flip.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export interface BadgeData {
   name: string[];
   role: string;
-  line: string;
   monogram: string;
-  links: { label: string; href: string }[];
+  fields: { label: string; value: string }[];
   metrics: { value: string; label: string }[];
+  site: string;
   ribbon: string;
 }
 
 const W = 0.86;
 const H = 1.36;
-const ROPE_LEN = 1.45;
-const SEGMENTS = 14;
+const ROPE_LEN = 0.82;
+const SEGMENTS = 12;
 const SEG = ROPE_LEN / SEGMENTS;
-const GRAVITY = new THREE.Vector3(0, -9.8, 0);
+const GRAVITY_Y = -9.8;
 const TEX_W = 1024;
 const TEX_H = Math.round((TEX_W * H) / W);
-const INK = '#0b1020';
-const SOFT = '#475569';
-const ACCENT = '#3442a0';
+const INK = '#14161c';
+const SOFT = '#5b6170';
+const ACCENT = '#2f3a8f';
+const DEPTH = 0.024;
 
-type Region = { x: number; y: number; w: number; h: number; href: string };
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
 
-function cardCanvas(paint: (ctx: CanvasRenderingContext2D) => void) {
+// Printed card face: off-white PVC with rounded corners (outside stays transparent).
+function face(paint: (ctx: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas');
   c.width = TEX_W;
   c.height = TEX_H;
   const ctx = c.getContext('2d')!;
-  roundRect(ctx, 0, 0, TEX_W, TEX_H, 56);
+  rr(ctx, 0, 0, TEX_W, TEX_H, 56);
   ctx.save();
   ctx.clip();
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#f7f7f4';
   ctx.fillRect(0, 0, TEX_W, TEX_H);
   paint(ctx);
   ctx.restore();
-  // Edge so a white card still reads against a white page.
-  ctx.strokeStyle = '#c3c9db';
-  ctx.lineWidth = 8;
-  roundRect(ctx, 4, 4, TEX_W - 8, TEX_H - 8, 54);
-  ctx.stroke();
 
   return c;
 }
 
-function header(ctx: CanvasRenderingContext2D) {
+function band(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = ACCENT;
-  ctx.fillRect(0, 0, TEX_W, 210);
-  ctx.fillStyle = '#1f2766';
-  roundRect(ctx, TEX_W / 2 - 110, 54, 220, 40, 20);
+  ctx.fillRect(0, 0, TEX_W, 200);
+  // Punched slot for the clip.
+  ctx.fillStyle = '#1a2160';
+  rr(ctx, TEX_W / 2 - 100, 46, 200, 36, 18);
   ctx.fill();
 }
 
-function drawFront(d: BadgeData, regions: Region[]) {
-  return cardCanvas((ctx) => {
-    header(ctx);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#c7cdf5';
-    ctx.font = '500 34px Inter, sans-serif';
-    ctx.fillText('ENGINEERING', 72, 168);
-    ctx.textAlign = 'right';
-    ctx.fillText('PORTFOLIO', TEX_W - 72, 168);
+// Decorative barcode, stable for a given text.
+function barcode(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, h: number) {
+  let seed = [...text].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  let cx = x;
+  ctx.fillStyle = INK;
+  while (cx < x + w) {
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    const bw = 3 + (seed % 4) * 3;
+    if ((seed >> 4) % 3 !== 0) {
+      ctx.fillRect(cx, y, bw, h);
+    }
+    cx += bw + 3;
+  }
+}
 
-    ctx.fillStyle = '#eef0fb';
-    ctx.beginPath();
-    ctx.arc(TEX_W / 2, 390, 130, 0, Math.PI * 2);
+function drawFront(d: BadgeData) {
+  return face((ctx) => {
+    band(ctx);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.font = '700 46px "Space Grotesk", sans-serif';
+    ctx.fillText('NAFIS.', 70, 160);
+    ctx.textAlign = 'right';
+    ctx.font = '600 30px Inter, sans-serif';
+    ctx.fillStyle = '#c9cff5';
+    ctx.fillText('SOFTWARE ENGINEERING', TEX_W - 70, 158);
+
+    // Photo area, monogram for now.
+    ctx.fillStyle = '#e6e8ef';
+    rr(ctx, TEX_W / 2 - 170, 270, 340, 380, 28);
     ctx.fill();
     ctx.fillStyle = ACCENT;
     ctx.textAlign = 'center';
-    ctx.font = '700 120px "Space Grotesk", sans-serif';
-    ctx.fillText(d.monogram, TEX_W / 2, 432);
+    ctx.font = '700 150px "Space Grotesk", sans-serif';
+    ctx.fillText(d.monogram, TEX_W / 2, 515);
 
     ctx.fillStyle = INK;
-    ctx.font = '700 96px "Space Grotesk", sans-serif';
-    d.name.forEach((n, i) => ctx.fillText(n, TEX_W / 2, 640 + i * 100));
-    ctx.fillStyle = SOFT;
-    ctx.font = '600 50px Inter, sans-serif';
-    ctx.fillText(d.role, TEX_W / 2, 640 + d.name.length * 100 + 10);
-    ctx.font = '500 42px Inter, sans-serif';
-    ctx.fillText(d.line, TEX_W / 2, 640 + d.name.length * 100 + 70);
+    ctx.font = '700 88px "Space Grotesk", sans-serif';
+    d.name.forEach((n, i) => ctx.fillText(n, TEX_W / 2, 770 + i * 96));
+    const y0 = 770 + d.name.length * 96;
+    ctx.fillStyle = ACCENT;
+    ctx.font = '600 46px Inter, sans-serif';
+    ctx.fillText(d.role, TEX_W / 2, y0 + 4);
 
-    const top = TEX_H - 110 - d.links.length * 124;
-    d.links.forEach((l, i) => {
-      const y = top + i * 124;
-      const r = { x: 96, y, w: TEX_W - 192, h: 100, href: l.href };
-      regions.push(r);
-      ctx.fillStyle = i === 0 ? ACCENT : '#ffffff';
-      ctx.strokeStyle = '#c9d0ef';
-      ctx.lineWidth = 3;
-      roundRect(ctx, r.x, r.y, r.w, r.h, 22);
-      ctx.fill();
-      if (i !== 0) {
-        ctx.stroke();
-      }
-      ctx.fillStyle = i === 0 ? '#ffffff' : ACCENT;
-      ctx.font = '700 46px Inter, sans-serif';
+    ctx.strokeStyle = '#d5d8e0';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(90, y0 + 60);
+    ctx.lineTo(TEX_W - 90, y0 + 60);
+    ctx.stroke();
+
+    d.fields.forEach((f, i) => {
+      const y = y0 + 130 + i * 92;
       ctx.textAlign = 'left';
-      ctx.fillText(l.label, r.x + 40, r.y + 66);
-      // Arrow drawn as a path: a font glyph may be missing.
-      const ax = r.x + r.w - 60;
-      const ay = r.y + 50;
-      ctx.strokeStyle = ctx.fillStyle;
-      ctx.lineWidth = 6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(ax - 14, ay + 14);
-      ctx.lineTo(ax + 14, ay - 14);
-      ctx.moveTo(ax - 6, ay - 14);
-      ctx.lineTo(ax + 14, ay - 14);
-      ctx.lineTo(ax + 14, ay + 6);
-      ctx.stroke();
+      ctx.fillStyle = SOFT;
+      ctx.font = '600 30px Inter, sans-serif';
+      ctx.fillText(f.label.toUpperCase(), 96, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = INK;
+      ctx.font = '600 40px Inter, sans-serif';
+      ctx.fillText(f.value, TEX_W - 96, y);
     });
+
+    barcode(ctx, d.name.join(''), 96, TEX_H - 170, TEX_W - 192, 90);
   });
 }
 
 function drawBack(d: BadgeData) {
-  return cardCanvas((ctx) => {
-    header(ctx);
+  return face((ctx) => {
+    band(ctx);
     ctx.textAlign = 'center';
     ctx.fillStyle = INK;
-    ctx.font = '600 70px "Space Grotesk", sans-serif';
-    ctx.fillText('Top results', TEX_W / 2, 330);
+    ctx.font = '700 66px "Space Grotesk", sans-serif';
+    ctx.fillText('Results', TEX_W / 2, 320);
     d.metrics.forEach((m, i) => {
-      const y = 400 + i * 300;
-      const warm = i % 2 === 0;
-      ctx.fillStyle = warm ? '#fff4e5' : '#eef0fb';
-      roundRect(ctx, 96, y, TEX_W - 192, 260, 28);
-      ctx.fill();
-      ctx.fillStyle = warm ? '#8a4b00' : '#26307a';
-      ctx.font = '600 96px "Space Grotesk", sans-serif';
-      ctx.fillText(m.value, TEX_W / 2, y + 125);
-      ctx.fillStyle = warm ? '#5b4630' : '#3b4370';
+      const y = 380 + i * 290;
+      ctx.strokeStyle = '#d5d8e0';
+      ctx.lineWidth = 3;
+      rr(ctx, 96, y, TEX_W - 192, 250, 24);
+      ctx.stroke();
+      ctx.fillStyle = ACCENT;
+      ctx.font = '700 92px "Space Grotesk", sans-serif';
+      ctx.fillText(m.value, TEX_W / 2, y + 120);
+      ctx.fillStyle = SOFT;
       ctx.font = '500 40px Inter, sans-serif';
-      ctx.fillText(m.label, TEX_W / 2, y + 200);
+      ctx.fillText(m.label, TEX_W / 2, y + 190);
     });
     ctx.fillStyle = SOFT;
-    ctx.font = '500 38px Inter, sans-serif';
-    ctx.fillText('Tap to turn back · case studies below', TEX_W / 2, TEX_H - 90);
+    ctx.font = '500 36px Inter, sans-serif';
+    ctx.fillText(d.site, TEX_W / 2, TEX_H - 90);
   });
 }
 
-function ribbonTexture(text: string) {
+// Woven strap: fine threads plus printed text, repeats along the length.
+function strapTexture(text: string) {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 96;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#1f2766';
+  ctx.fillStyle = '#232a5e';
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = '#c7cdf5';
-  ctx.font = '600 44px "Space Grotesk", sans-serif';
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = '#ffffff';
+  for (let y = 0; y < c.height; y += 4) {
+    ctx.fillRect(0, y, c.width, 1);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#1a1f47';
+  ctx.fillRect(0, 0, c.width, 6);
+  ctx.fillRect(0, c.height - 6, c.width, 6);
+  ctx.fillStyle = '#d9ddf5';
+  ctx.font = '600 38px "Space Grotesk", sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 24, 50);
   const t = new THREE.CanvasTexture(c);
@@ -167,112 +179,149 @@ function ribbonTexture(text: string) {
   return t;
 }
 
+function roundedCard() {
+  const s = new THREE.Shape();
+  const r = 0.06;
+  s.moveTo(-W / 2 + r, -H / 2);
+  s.lineTo(W / 2 - r, -H / 2);
+  s.quadraticCurveTo(W / 2, -H / 2, W / 2, -H / 2 + r);
+  s.lineTo(W / 2, H / 2 - r);
+  s.quadraticCurveTo(W / 2, H / 2, W / 2 - r, H / 2);
+  s.lineTo(-W / 2 + r, H / 2);
+  s.quadraticCurveTo(-W / 2, H / 2, -W / 2, H / 2 - r);
+  s.lineTo(-W / 2, -H / 2 + r);
+  s.quadraticCurveTo(-W / 2, -H / 2, -W / 2 + r, -H / 2);
+  const g = new THREE.ExtrudeGeometry(s, { depth: DEPTH, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 8 });
+  g.translate(0, 0, -DEPTH / 2);
+
+  return g;
+}
+
 export async function mountBadge(host: HTMLElement, d: BadgeData) {
   await Promise.all([
-    document.fonts.load('600 92px "Space Grotesk"'),
-    document.fonts.load('500 44px Inter'),
-    document.fonts.load('600 44px Inter'),
+    document.fonts.load('700 88px "Space Grotesk"'),
+    document.fonts.load('600 46px Inter'),
+    document.fonts.load('500 40px Inter'),
   ]).catch(() => undefined);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', `ID badge: ${d.name.join(' ')}, ${d.role}`);
+  canvas.setAttribute('aria-label', `ID badge: ${d.name.join(' ')}, ${d.role}. Drag it, or tap it to flip.`);
   canvas.className = 'badge-canvas';
   host.appendChild(canvas);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.35;
+  scene.environmentIntensity = 0.5;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 0, 6.2);
-  const key = new THREE.DirectionalLight('#ffffff', 0.9);
-  key.position.set(2, 3, 4);
-  scene.add(key, new THREE.HemisphereLight('#ffffff', '#c7cdf5', 0.35));
 
-  // Card: thin rounded body plus printed front and back.
-  const shape = new THREE.Shape();
-  shape.moveTo(-W / 2 + 0.06, -H / 2);
-  const r = 0.06;
-  shape.lineTo(W / 2 - r, -H / 2);
-  shape.quadraticCurveTo(W / 2, -H / 2, W / 2, -H / 2 + r);
-  shape.lineTo(W / 2, H / 2 - r);
-  shape.quadraticCurveTo(W / 2, H / 2, W / 2 - r, H / 2);
-  shape.lineTo(-W / 2 + r, H / 2);
-  shape.quadraticCurveTo(-W / 2, H / 2, -W / 2, H / 2 - r);
-  shape.lineTo(-W / 2, -H / 2 + r);
-  shape.quadraticCurveTo(-W / 2, -H / 2, -W / 2 + r, -H / 2);
-  const DEPTH = 0.018;
-  const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: DEPTH, bevelEnabled: false, curveSegments: 6 });
-  bodyGeo.translate(0, 0, -DEPTH / 2);
-  const body = new THREE.Mesh(
-    bodyGeo,
-    new THREE.MeshPhysicalMaterial({ color: '#f4f5fb', roughness: 0.45, clearcoat: 0.6 }),
-  );
-  const regions: Region[] = [];
+  // Soft key light from upper left casts the shadow onto the wall behind.
+  const key = new THREE.DirectionalLight('#ffffff', 1.15);
+  key.position.set(-1.6, 2.6, 4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.0004;
+  const sc = key.shadow.camera;
+  sc.left = -2;
+  sc.right = 2;
+  sc.top = 2;
+  sc.bottom = -2;
+  sc.near = 1;
+  sc.far = 10;
+  scene.add(key);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  wall.position.z = -0.45;
+  wall.receiveShadow = true;
+  scene.add(wall);
+
+  // Card.
+  const pvc = new THREE.MeshPhysicalMaterial({ color: '#f3f3ef', roughness: 0.42, clearcoat: 0.25 });
+  const body = new THREE.Mesh(roundedCard(), pvc);
   const faceMat = (c: HTMLCanvasElement) => {
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
 
-    // Emissive copy of the print keeps it crisp under any light; clearcoat gives the plastic sheen.
     return new THREE.MeshPhysicalMaterial({
       map: t,
-      emissive: '#ffffff',
-      emissiveMap: t,
-      emissiveIntensity: 0.3,
       transparent: true,
       alphaTest: 0.5,
-      roughness: 0.4,
-      clearcoat: 0.5,
-      clearcoatRoughness: 0.2,
+      roughness: 0.45,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.4,
     });
   };
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), faceMat(drawFront(d, regions)));
-  front.position.z = DEPTH / 2 + 0.0015;
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), faceMat(drawFront(d)));
+  front.position.z = DEPTH / 2 + 0.0055;
   const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), faceMat(drawBack(d)));
-  back.position.z = -DEPTH / 2 - 0.0015;
+  back.position.z = -DEPTH / 2 - 0.0055;
   back.rotation.y = Math.PI;
-  const metal = new THREE.MeshStandardMaterial({ color: '#8b93a7', metalness: 0.85, roughness: 0.3 });
-  const clip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.05), metal);
-  clip.position.y = H / 2 + 0.02;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 12, 32), metal);
-  ring.position.y = H / 2 + 0.1;
+  const steel = new THREE.MeshStandardMaterial({ color: '#b9bec8', metalness: 1, roughness: 0.28 });
+  const clip = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, 0.032), steel);
+  clip.position.y = H / 2 - 0.015;
+  const tab = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.012), steel);
+  tab.position.y = H / 2 + 0.06;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.009, 12, 32), steel);
+  ring.position.y = H / 2 + 0.115;
   const inner = new THREE.Group();
-  inner.add(body, front, back, clip, ring);
-  inner.position.y = -H / 2 - 0.13; // hang the card below the ring
+  inner.add(body, front, back, clip, tab, ring);
+  inner.position.y = -H / 2 - 0.15;
+  inner.traverse((o) => {
+    o.castShadow = true;
+  });
   const card = new THREE.Group();
   card.add(inner);
   scene.add(card);
 
-  // Ribbon strip rebuilt along the rope every frame.
-  const STRIP = 80;
-  const ribbonGeo = new THREE.BufferGeometry();
-  const rPos = new Float32Array((STRIP + 1) * 2 * 3);
-  const rUv = new Float32Array((STRIP + 1) * 2 * 2);
+  // Wall hook the strap hangs from.
+  const hook = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 32), steel);
+  plate.rotation.x = Math.PI / 2;
+  plate.position.z = -0.44;
+  const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.46, 16), steel);
+  peg.rotation.x = Math.PI / 2;
+  peg.position.z = -0.22;
+  hook.add(plate, peg);
+  hook.traverse((o) => {
+    o.castShadow = true;
+  });
+  scene.add(hook);
+
+  // Strap: a flat ribbon rebuilt along the rope each frame.
+  const STRIP = 72;
+  const strapGeo = new THREE.BufferGeometry();
+  const sPos = new Float32Array((STRIP + 1) * 2 * 3);
+  const sUv = new Float32Array((STRIP + 1) * 2 * 2);
   const idx: number[] = [];
   for (let i = 0; i < STRIP; i++) {
     const a = i * 2;
     idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
   }
-  ribbonGeo.setIndex(idx);
-  ribbonGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
-  ribbonGeo.setAttribute('uv', new THREE.BufferAttribute(rUv, 2));
-  const ribbon = new THREE.Mesh(
-    ribbonGeo,
-    new THREE.MeshStandardMaterial({ map: ribbonTexture(d.ribbon), side: THREE.DoubleSide, roughness: 0.8 }),
+  strapGeo.setIndex(idx);
+  strapGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+  strapGeo.setAttribute('uv', new THREE.BufferAttribute(sUv, 2));
+  const strap = new THREE.Mesh(
+    strapGeo,
+    new THREE.MeshStandardMaterial({ map: strapTexture(d.ribbon), side: THREE.DoubleSide, roughness: 0.92 }),
   );
-  scene.add(ribbon);
+  strap.castShadow = true;
+  scene.add(strap);
 
-  // Physics state: rope particles, last one is the ring; plus a card-bottom particle.
-  const anchor = new THREE.Vector3(0, 2.25, 0);
-  const pts = Array.from({ length: SEGMENTS + 1 }, (_, i) => anchor.clone().add(new THREE.Vector3(0.02 * i, -SEG * i, 0)));
+  // Physics: rope particles (last one is the ring) plus a card-bottom particle.
+  const anchor = new THREE.Vector3(0, 1.1, 0);
+  const pts = Array.from({ length: SEGMENTS + 1 }, (_, i) => new THREE.Vector3(0, anchor.y - SEG * i, 0));
   const prev = pts.map((p) => p.clone());
-  const bottom = pts[SEGMENTS].clone().add(new THREE.Vector3(0, -(H + 0.13), 0));
+  const CARD_LEN = H + 0.15;
+  const RING = SEGMENTS;
+  const bottom = new THREE.Vector3(0, pts[RING].y - CARD_LEN, 0);
   const bottomPrev = bottom.clone();
   let twist = 0;
   let twistVel = 0;
@@ -280,17 +329,17 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   let grabbed = false;
   const grabTarget = new THREE.Vector3();
   const grabOffset = new THREE.Vector3();
+  const tmp = new THREE.Vector3();
 
   const integrate = (p: THREE.Vector3, q: THREE.Vector3, dt: number) => {
-    const vx = (p.x - q.x) * 0.985;
-    const vy = (p.y - q.y) * 0.985;
-    const vz = (p.z - q.z) * 0.96;
+    const vx = (p.x - q.x) * 0.988;
+    const vy = (p.y - q.y) * 0.988;
+    const vz = (p.z - q.z) * 0.95;
     q.copy(p);
-    p.x += vx + GRAVITY.x * dt * dt;
-    p.y += vy + GRAVITY.y * dt * dt;
-    p.z += vz - p.z * 0.02;
+    p.x += vx;
+    p.y += vy + GRAVITY_Y * dt * dt;
+    p.z += vz - p.z * 0.03;
   };
-  const tmp = new THREE.Vector3();
   const constrain = (a: THREE.Vector3, b: THREE.Vector3, len: number, wa: number, wb: number) => {
     tmp.subVectors(b, a);
     const dist = tmp.length() || 1e-6;
@@ -298,105 +347,87 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     a.addScaledVector(tmp, diff * wa);
     b.addScaledVector(tmp, -diff * wb);
   };
-  const ringIndex = SEGMENTS;
-  const CARD_LEN = H + 0.13;
 
   function step(dt: number) {
     for (let i = 1; i <= SEGMENTS; i++) {
-      if (!(grabbed && i === ringIndex)) {
+      if (!(grabbed && i === RING)) {
         integrate(pts[i], prev[i], dt);
       }
     }
     integrate(bottom, bottomPrev, dt);
     if (grabbed) {
-      const ring0 = pts[ringIndex];
-      prev[ringIndex].copy(ring0);
-      ring0.lerp(grabTarget, 0.5);
+      prev[RING].copy(pts[RING]);
+      pts[RING].lerp(grabTarget, 0.45);
     }
     for (let k = 0; k < 18; k++) {
       pts[0].copy(anchor);
       for (let i = 0; i < SEGMENTS; i++) {
         const wa = i === 0 ? 0 : 0.5;
-        const wb = grabbed && i + 1 === ringIndex ? 0 : i === 0 ? 1 : 0.5;
+        const wb = grabbed && i + 1 === RING ? 0 : i === 0 ? 1 : 0.5;
         constrain(pts[i], pts[i + 1], SEG, wa, wb);
       }
-      constrain(pts[ringIndex], bottom, CARD_LEN, grabbed ? 0 : 0.5, grabbed ? 1 : 0.5);
+      constrain(pts[RING], bottom, CARD_LEN, grabbed ? 0 : 0.5, grabbed ? 1 : 0.5);
     }
-    // Twist: spring towards the shown side, damped.
     const target = flipped ? Math.PI : 0;
-    twistVel += (-(twist - target) * 18 - twistVel * 3.2) * dt;
+    twistVel += (-(twist - target) * 14 - twistVel * 3.6) * dt;
     twist += twistVel * dt;
   }
 
   const up = new THREE.Vector3();
   const right = new THREE.Vector3();
   const fwd = new THREE.Vector3();
+  const zAxis = new THREE.Vector3(0, 0, 1);
+  const yAxis = new THREE.Vector3(0, 1, 0);
   const basis = new THREE.Matrix4();
   const twistQ = new THREE.Quaternion();
+  const side = new THREE.Vector3();
   function place() {
-    const ring0 = pts[ringIndex];
+    const ring0 = pts[RING];
     up.subVectors(ring0, bottom).normalize();
-    right.crossVectors(up, new THREE.Vector3(0, 0, 1)).normalize();
+    right.crossVectors(up, zAxis).normalize();
     fwd.crossVectors(right, up).normalize();
     basis.makeBasis(right, up, fwd);
     card.quaternion.setFromRotationMatrix(basis);
-    twistQ.setFromAxisAngle(new THREE.Vector3(0, 1, 0), twist);
+    twistQ.setFromAxisAngle(yAxis, twist);
     card.quaternion.multiply(twistQ);
     card.position.copy(ring0);
 
-    const curve = new THREE.CatmullRomCurve3([...pts.slice(0, ringIndex), ring0.clone().addScaledVector(up, -0.02)]);
-    const lenTotal = ROPE_LEN;
-    const camPos = camera.position;
+    // The strap lies flat in the card's own plane near the clip and faces the camera higher up.
+    const curve = new THREE.CatmullRomCurve3(pts.slice(0, RING + 1));
     for (let i = 0; i <= STRIP; i++) {
       const t = i / STRIP;
       const p = curve.getPoint(t);
       const tan = curve.getTangent(t);
-      const view = tmp.subVectors(camPos, p).normalize();
-      const side = new THREE.Vector3().crossVectors(tan, view).normalize().multiplyScalar(0.045);
-      rPos.set([p.x - side.x, p.y - side.y, p.z - side.z, p.x + side.x, p.y + side.y, p.z + side.z], i * 6);
-      const u = (t * lenTotal) / 0.9;
-      rUv.set([u, 0, u, 1], i * 4);
+      side.crossVectors(tan, zAxis).normalize().multiplyScalar(0.04);
+      sPos.set([p.x - side.x, p.y - side.y, p.z - side.z, p.x + side.x, p.y + side.y, p.z + side.z], i * 6);
+      const u = (t * ROPE_LEN) / 0.8;
+      sUv.set([u, 0, u, 1], i * 4);
     }
-    ribbonGeo.attributes.position.needsUpdate = true;
-    ribbonGeo.attributes.uv.needsUpdate = true;
-    ribbonGeo.computeVertexNormals();
-    ribbonGeo.computeBoundingSphere();
+    strapGeo.attributes.position.needsUpdate = true;
+    strapGeo.attributes.uv.needsUpdate = true;
+    strapGeo.computeVertexNormals();
+    strapGeo.computeBoundingSphere();
   }
 
-  // Pointer handling.
+  // Pointer: grab anywhere on the card, drag to pull, short tap flips.
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const plane = new THREE.Plane(zAxis.clone(), 0);
   let down: { x: number; y: number; t: number } | null = null;
   let lastX = 0;
-
-  function hit(ev: { clientX: number; clientY: number }) {
+  const pick = (ev: { clientX: number; clientY: number }) => {
     const rect = canvas.getBoundingClientRect();
     ndc.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects([front, back, body], false);
+  };
+  const hitCard = (ev: { clientX: number; clientY: number }) => {
+    pick(ev);
 
-    return hits[0];
-  }
-  function linkAt(h: THREE.Intersection | undefined) {
-    if (!h || h.object !== front || !h.uv) {
-      return undefined;
-    }
-    const x = h.uv.x * TEX_W;
-    const y = (1 - h.uv.y) * TEX_H;
-
-    return regions.find((rg) => x >= rg.x && x <= rg.x + rg.w && y >= rg.y && y <= rg.y + rg.h);
-  }
-  function worldAt(ev: { clientX: number; clientY: number }, z: number, out: THREE.Vector3) {
-    const rect = canvas.getBoundingClientRect();
-    ndc.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    plane.constant = -z;
-    ray.ray.intersectPlane(plane, out);
-  }
+    return ray.intersectObjects([front, back, body], false)[0];
+  };
 
   canvas.addEventListener('pointerdown', (ev) => {
-    const h = hit(ev);
+    const h = hitCard(ev);
     if (!h) {
       return;
     }
@@ -404,24 +435,30 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     down = { x: ev.clientX, y: ev.clientY, t: performance.now() };
     lastX = ev.clientX;
     grabbed = true;
-    grabOffset.subVectors(pts[ringIndex], h.point);
-    grabTarget.copy(h.point).add(grabOffset);
+    grabOffset.subVectors(pts[RING], h.point);
+    grabTarget.copy(pts[RING]);
     canvas.style.cursor = 'grabbing';
     wake();
   });
   canvas.addEventListener('pointermove', (ev) => {
-    if (grabbed) {
-      const p = new THREE.Vector3();
-      worldAt(ev, pts[ringIndex].z - grabOffset.z, p);
-      grabTarget.copy(p).add(grabOffset);
-      twistVel = THREE.MathUtils.clamp(twistVel + (ev.clientX - lastX) * 0.012, -5, 5);
-      lastX = ev.clientX;
-      wake();
+    if (!grabbed) {
+      canvas.style.cursor = hitCard(ev) ? 'grab' : 'default';
 
       return;
     }
-    const h = hit(ev);
-    canvas.style.cursor = linkAt(h) ? 'pointer' : h ? 'grab' : 'default';
+    pick(ev);
+    plane.constant = -(pts[RING].z - grabOffset.z);
+    if (ray.ray.intersectPlane(plane, tmp)) {
+      grabTarget.copy(tmp).add(grabOffset);
+      // Keep the pulled card inside the frame and below the hook.
+      const top = camera.position.z * Math.tan(THREE.MathUtils.degToRad(15));
+      const half = top * camera.aspect;
+      grabTarget.x = THREE.MathUtils.clamp(grabTarget.x, -half + W / 2, half - W / 2);
+      grabTarget.y = THREE.MathUtils.clamp(grabTarget.y, -top + CARD_LEN, anchor.y - 0.2);
+    }
+    twistVel = THREE.MathUtils.clamp(twistVel + (ev.clientX - lastX) * 0.01, -4, 4);
+    lastX = ev.clientX;
+    wake();
   });
   const release = (ev: PointerEvent) => {
     if (!grabbed) {
@@ -430,17 +467,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     grabbed = false;
     canvas.style.cursor = 'grab';
     if (down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6 && performance.now() - down.t < 350) {
-      const link = flipped ? undefined : linkAt(hit(ev));
-      if (link) {
-        const a = document.createElement('a');
-        a.href = link.href;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.click();
-      } else {
-        flipped = !flipped;
-        twistVel += flipped ? 4 : -4;
-      }
+      flipped = !flipped;
+      twistVel += flipped ? 3 : -3;
     }
     down = null;
     wake();
@@ -452,35 +480,38 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     'touchstart',
     (ev) => {
       const t = ev.touches[0];
-      if (t && hit(t)) {
+      if (t && hitCard(t)) {
         ev.preventDefault();
       }
     },
     { passive: false },
   );
 
-  // Render loop: runs while visible and not at rest.
+  // Render while visible and moving; sleep when at rest.
   let raf = 0;
   let visible = true;
-  let idleFrames = 0;
+  let idle = 0;
   let last = performance.now();
-  function frame(now: number) {
+  const before = new THREE.Vector3();
+  function frame() {
     raf = 0;
-    const dt = Math.min((now - last) / 1000, 1 / 30);
+    // Own clock: a rAF timestamp can predate the last wake() and give a negative step.
+    const now = performance.now();
+    const dt = THREE.MathUtils.clamp((now - last) / 1000, 1 / 240, 1 / 30);
     last = now;
-    const before = pts[ringIndex].clone();
+    before.copy(pts[RING]);
     step(dt / 2);
     step(dt / 2);
     place();
     renderer.render(scene, camera);
-    const moving = before.distanceTo(pts[ringIndex]) > 1e-5 || Math.abs(twistVel) > 1e-3 || grabbed;
-    idleFrames = moving ? 0 : idleFrames + 1;
-    if (visible && idleFrames < 30) {
+    const moving = grabbed || before.distanceTo(pts[RING]) > 1e-5 || Math.abs(twistVel) > 1e-3;
+    idle = moving ? 0 : idle + 1;
+    if (visible && idle < 30) {
       raf = requestAnimationFrame(frame);
     }
   }
   function wake() {
-    idleFrames = 0;
+    idle = 0;
     if (!raf && visible) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
@@ -492,8 +523,12 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     camera.aspect = width / Math.max(height, 1);
-    camera.position.z = width < 520 ? 5.2 : 4.4;
+    camera.position.set(0, 0, width < 520 ? 5.4 : 4.8);
     camera.updateProjectionMatrix();
+    // Hook sits just below the top edge of the stage.
+    const top = camera.position.z * Math.tan(THREE.MathUtils.degToRad(15));
+    anchor.y = top - 0.16;
+    hook.position.set(0, anchor.y, 0);
     wake();
   };
   new ResizeObserver(resize).observe(host);
@@ -502,8 +537,12 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     wake();
   }).observe(host);
   resize();
-  // A small push so the badge swings in on load.
-  prev[ringIndex].x -= 0.018;
-  twistVel = 1.6;
+  // Start already hanging straight under the hook, so nothing moves until touched.
+  pts.forEach((p, i) => {
+    p.set(0, anchor.y - SEG * i, 0);
+    prev[i].copy(p);
+  });
+  bottom.set(0, pts[RING].y - CARD_LEN, 0);
+  bottomPrev.copy(bottom);
   wake();
 }
