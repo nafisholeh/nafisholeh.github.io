@@ -11,6 +11,7 @@ export interface BadgeData {
   metrics: { value: string; label: string }[];
   site: string;
   ribbon: string;
+  photo?: string;
 }
 
 const W = 0.86;
@@ -48,15 +49,6 @@ function face(paint: (ctx: CanvasRenderingContext2D) => void) {
   return c;
 }
 
-function band(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = ACCENT;
-  ctx.fillRect(0, 0, TEX_W, 200);
-  // Punched slot for the clip.
-  ctx.fillStyle = '#1a2160';
-  rr(ctx, TEX_W / 2 - 100, 46, 200, 36, 18);
-  ctx.fill();
-}
-
 // Decorative barcode, stable for a given text.
 function barcode(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, h: number) {
   let seed = [...text].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -72,81 +64,146 @@ function barcode(ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
   }
 }
 
-function drawFront(d: BadgeData) {
+// Photo-led front, after the reference: photo with a curved cut-out holding the mark, bold name,
+// role pill, label rows, barcode, corner wave.
+const SLATE = '#3f4563';
+function slot(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = '#d9dce4';
+  rr(ctx, TEX_W / 2 - 90, 26, 180, 30, 15);
+  ctx.fill();
+}
+function cornerWave(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = SLATE;
+  ctx.beginPath();
+  ctx.moveTo(468, TEX_H);
+  ctx.bezierCurveTo(520, 1560, 600, 1548, 760, 1548);
+  ctx.bezierCurveTo(880, 1548, 900, 1472, TEX_W, 1472);
+  ctx.lineTo(TEX_W, TEX_H);
+  ctx.closePath();
+  ctx.fill();
+}
+function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: string, size: number, family: string, maxW: number) {
+  let px = size;
+  ctx.font = `${weight} ${px}px ${family}`;
+  while (ctx.measureText(text).width > maxW && px > 20) {
+    px -= 2;
+    ctx.font = `${weight} ${px}px ${family}`;
+  }
+}
+
+function drawFront(d: BadgeData, photo?: HTMLImageElement) {
   return face((ctx) => {
-    band(ctx);
     ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'left';
-    ctx.font = '700 46px "Space Grotesk", sans-serif';
-    ctx.fillText('NAFIS.', 70, 160);
-    ctx.textAlign = 'right';
-    ctx.font = '600 30px Inter, sans-serif';
-    ctx.fillStyle = '#c9cff5';
-    ctx.fillText('SOFTWARE ENGINEERING', TEX_W - 70, 158);
+    ctx.fillRect(0, 0, TEX_W, TEX_H);
+    slot(ctx);
 
-    // Photo area, monogram for now.
-    ctx.fillStyle = '#e6e8ef';
-    rr(ctx, TEX_W / 2 - 170, 270, 340, 380, 28);
-    ctx.fill();
-    ctx.fillStyle = ACCENT;
-    ctx.textAlign = 'center';
-    ctx.font = '700 150px "Space Grotesk", sans-serif';
-    ctx.fillText(d.monogram, TEX_W / 2, 515);
-
-    ctx.fillStyle = INK;
-    ctx.font = '700 88px "Space Grotesk", sans-serif';
-    d.name.forEach((n, i) => ctx.fillText(n, TEX_W / 2, 770 + i * 96));
-    const y0 = 770 + d.name.length * 96;
-    ctx.fillStyle = ACCENT;
-    ctx.font = '600 46px Inter, sans-serif';
-    ctx.fillText(d.role, TEX_W / 2, y0 + 4);
-
-    ctx.strokeStyle = '#d5d8e0';
-    ctx.lineWidth = 3;
+    // Photo area.
+    const px = 70;
+    const py = 84;
+    const pw = TEX_W - 140;
+    const ph = 750;
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(90, y0 + 60);
-    ctx.lineTo(TEX_W - 90, y0 + 60);
-    ctx.stroke();
+    ctx.roundRect(px, py, pw, ph, [64, 64, 48, 0]);
+    ctx.clip();
+    if (photo) {
+      const scale = Math.max(pw / photo.width, ph / photo.height);
+      const w = photo.width * scale;
+      const h = photo.height * scale;
+      ctx.drawImage(photo, px + (pw - w) / 2, py + (ph - h) * 0.25, w, h);
+    } else {
+      const g = ctx.createLinearGradient(px, py, px + pw, py + ph);
+      g.addColorStop(0, '#59627f');
+      g.addColorStop(1, '#a7b0c6');
+      ctx.fillStyle = g;
+      ctx.fillRect(px, py, pw, ph);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.textAlign = 'center';
+      ctx.font = '700 260px "Space Grotesk", sans-serif';
+      ctx.fillText(d.monogram, TEX_W / 2 + 90, py + 450);
+    }
+    ctx.restore();
 
+    // White cut-out over the photo's lower left.
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(0, 671);
+    ctx.lineTo(400, 671);
+    ctx.bezierCurveTo(500, 671, 520, py + ph, 640, py + ph);
+    ctx.lineTo(0, py + ph);
+    ctx.closePath();
+    ctx.fill();
+
+    // Mark + wordmark in the cut-out.
+    ctx.fillStyle = SLATE;
+    ctx.beginPath();
+    ctx.arc(140, 752, 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = '700 50px "Space Grotesk", sans-serif';
+    ctx.fillText('N', 140, 770);
+    ctx.fillStyle = SLATE;
+    ctx.textAlign = 'left';
+    ctx.font = '600 42px "Space Grotesk", sans-serif';
+    ctx.fillText('Nafis', 202, 744);
+    ctx.fillText('Engineering', 202, 790);
+
+    // Name and role.
+    ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center';
+    const full = d.name.join(' ');
+    fitFont(ctx, full, '700', 88, '"Space Grotesk", sans-serif', TEX_W - 120);
+    ctx.fillText(full, TEX_W / 2, 962);
+    ctx.font = '700 50px Inter, sans-serif';
+    const rw = ctx.measureText(d.role).width + 72;
+    rr(ctx, TEX_W / 2 - rw / 2, 1000, rw, 82, 20);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(d.role, TEX_W / 2, 1058);
+
+    // Label rows.
     d.fields.forEach((f, i) => {
-      const y = y0 + 130 + i * 92;
+      const y = 1180 + i * 66;
       ctx.textAlign = 'left';
-      ctx.fillStyle = SOFT;
-      ctx.font = '600 30px Inter, sans-serif';
-      ctx.fillText(f.label.toUpperCase(), 96, y);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = INK;
-      ctx.font = '600 40px Inter, sans-serif';
-      ctx.fillText(f.value, TEX_W - 96, y);
+      ctx.fillStyle = SLATE;
+      ctx.font = '700 44px Inter, sans-serif';
+      ctx.fillText(f.label, 104, y);
+      ctx.font = '400 44px Inter, sans-serif';
+      ctx.fillText(`: ${f.value}`, 330, y);
     });
 
-    barcode(ctx, d.name.join(''), 96, TEX_H - 170, TEX_W - 192, 90);
+    barcode(ctx, full, 296, 1366, 432, 96);
+    cornerWave(ctx);
   });
 }
 
 function drawBack(d: BadgeData) {
   return face((ctx) => {
-    band(ctx);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, TEX_W, TEX_H);
+    slot(ctx);
     ctx.textAlign = 'center';
-    ctx.fillStyle = INK;
-    ctx.font = '700 66px "Space Grotesk", sans-serif';
-    ctx.fillText('Results', TEX_W / 2, 320);
+    ctx.fillStyle = SLATE;
+    ctx.font = '700 70px "Space Grotesk", sans-serif';
+    ctx.fillText('Results', TEX_W / 2, 200);
     d.metrics.forEach((m, i) => {
-      const y = 380 + i * 290;
+      const y = 260 + i * 330;
       ctx.strokeStyle = '#d5d8e0';
-      ctx.lineWidth = 3;
-      rr(ctx, 96, y, TEX_W - 192, 250, 24);
+      ctx.lineWidth = 4;
+      rr(ctx, 90, y, TEX_W - 180, 290, 28);
       ctx.stroke();
-      ctx.fillStyle = ACCENT;
-      ctx.font = '700 92px "Space Grotesk", sans-serif';
-      ctx.fillText(m.value, TEX_W / 2, y + 120);
-      ctx.fillStyle = SOFT;
-      ctx.font = '500 40px Inter, sans-serif';
-      ctx.fillText(m.label, TEX_W / 2, y + 190);
+      ctx.fillStyle = SLATE;
+      ctx.font = '700 100px "Space Grotesk", sans-serif';
+      ctx.fillText(m.value, TEX_W / 2, y + 140);
+      ctx.fillStyle = '#6b7186';
+      ctx.font = '500 42px Inter, sans-serif';
+      ctx.fillText(m.label, TEX_W / 2, y + 215);
     });
-    ctx.fillStyle = SOFT;
-    ctx.font = '500 36px Inter, sans-serif';
-    ctx.fillText(d.site, TEX_W / 2, TEX_H - 90);
+    ctx.fillStyle = '#6b7186';
+    ctx.font = '500 38px Inter, sans-serif';
+    ctx.fillText(d.site, TEX_W / 2, 1300);
+    cornerWave(ctx);
   });
 }
 
@@ -156,7 +213,7 @@ function strapTexture(text: string) {
   c.width = 1024;
   c.height = 96;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#232a5e';
+  ctx.fillStyle = '#353b58';
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.globalAlpha = 0.12;
   ctx.fillStyle = '#ffffff';
@@ -164,7 +221,7 @@ function strapTexture(text: string) {
     ctx.fillRect(0, y, c.width, 1);
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#1a1f47';
+  ctx.fillStyle = '#272c44';
   ctx.fillRect(0, 0, c.width, 6);
   ctx.fillRect(0, c.height - 6, c.width, 6);
   ctx.fillStyle = '#d9ddf5';
@@ -259,7 +316,15 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
       clearcoatRoughness: 0.4,
     });
   };
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), faceMat(drawFront(d)));
+  const photo = d.photo
+    ? await new Promise<HTMLImageElement | undefined>((ok) => {
+        const img = new Image();
+        img.onload = () => ok(img);
+        img.onerror = () => ok(undefined);
+        img.src = d.photo!;
+      })
+    : undefined;
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), faceMat(drawFront(d, photo)));
   front.position.z = DEPTH / 2 + 0.0055;
   const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), faceMat(drawBack(d)));
   back.position.z = -DEPTH / 2 - 0.0055;

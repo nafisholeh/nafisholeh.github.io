@@ -6,6 +6,8 @@ export const site = {
   headline: 'Software engineer who ships the fix and the proof.',
   intro:
     'Eight years building web and mobile products people rely on: a crypto wallet, a CRM for about 200,000 real estate agents, an app with more than 50,000 downloads, and today a sales platform for car brands. I care about fast software, safe changes to live data, and proof that my work does what it should.',
+  // Badge photo: put the file in public/ and set e.g. '/badge-photo.jpg'. Empty shows the monogram.
+  photo: '',
   badgeLine: '8 years · web, mobile, backend',
   badgeMetrics: [
     { value: '50,000+', label: 'app downloads' },
