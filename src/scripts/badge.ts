@@ -271,8 +271,9 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `ID badge: ${d.name.join(' ')}, ${d.role}. Drag it, or tap it to flip.`);
-  canvas.className = 'badge-canvas';
-  host.appendChild(canvas);
+  // Full-viewport overlay above the page; it never takes clicks itself (window listeners do).
+  canvas.className = 'badge-overlay';
+  document.body.appendChild(canvas);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -293,7 +294,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   sc.bottom = -2;
   sc.near = 1;
   sc.far = 10;
-  scene.add(key);
+  scene.add(key, key.target);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.16 }));
   wall.position.z = -0.45;
   wall.receiveShadow = true;
@@ -381,6 +382,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   scene.add(strap);
 
   // Physics: rope particles (last one is the ring) plus a card-bottom particle.
+  // The strap behaves like a retractable badge reel: it pays out while pulled and winds back on release.
   const anchor = new THREE.Vector3(0, 1.1, 0);
   const pts = Array.from({ length: SEGMENTS + 1 }, (_, i) => new THREE.Vector3(0, anchor.y - SEG * i, 0));
   const prev = pts.map((p) => p.clone());
@@ -388,6 +390,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const RING = SEGMENTS;
   const bottom = new THREE.Vector3(0, pts[RING].y - CARD_LEN, 0);
   const bottomPrev = bottom.clone();
+  let segLen = SEG;
   let twist = 0;
   let twistVel = 0;
   let flipped = false;
@@ -397,8 +400,10 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const tmp = new THREE.Vector3();
 
   const integrate = (p: THREE.Vector3, q: THREE.Vector3, dt: number) => {
-    const vx = (p.x - q.x) * 0.988;
-    const vy = (p.y - q.y) * 0.988;
+    // Extra drag while the reel winds in, so the card does not get flung over the hook.
+    const damp = !grabbed && segLen > SEG * 1.05 ? 0.95 : 0.988;
+    const vx = (p.x - q.x) * damp;
+    const vy = (p.y - q.y) * damp;
     const vz = (p.z - q.z) * 0.95;
     q.copy(p);
     p.x += vx;
@@ -414,6 +419,11 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   };
 
   function step(dt: number) {
+    if (grabbed) {
+      segLen = Math.max(SEG, (anchor.distanceTo(grabTarget) / SEGMENTS) * 1.04);
+    } else {
+      segLen += (SEG - segLen) * 0.03;
+    }
     for (let i = 1; i <= SEGMENTS; i++) {
       if (!(grabbed && i === RING)) {
         integrate(pts[i], prev[i], dt);
@@ -429,7 +439,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
       for (let i = 0; i < SEGMENTS; i++) {
         const wa = i === 0 ? 0 : 0.5;
         const wb = grabbed && i + 1 === RING ? 0 : i === 0 ? 1 : 0.5;
-        constrain(pts[i], pts[i + 1], SEG, wa, wb);
+        constrain(pts[i], pts[i + 1], segLen, wa, wb);
       }
       constrain(pts[RING], bottom, CARD_LEN, grabbed ? 0 : 0.5, grabbed ? 1 : 0.5);
     }
@@ -456,16 +466,19 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     twistQ.setFromAxisAngle(yAxis, twist);
     card.quaternion.multiply(twistQ);
     card.position.copy(ring0);
+    // Light and its shadow box travel with the card, so the shadow works anywhere on the page.
+    key.target.position.copy(ring0).addScaledVector(up, -H / 2);
+    key.position.copy(key.target.position).add(tmp.set(-1.6, 2.6, 4));
 
-    // The strap lies flat in the card's own plane near the clip and faces the camera higher up.
     const curve = new THREE.CatmullRomCurve3(pts.slice(0, RING + 1));
+    const len = segLen * SEGMENTS;
     for (let i = 0; i <= STRIP; i++) {
       const t = i / STRIP;
       const p = curve.getPoint(t);
       const tan = curve.getTangent(t);
       side.crossVectors(tan, zAxis).normalize().multiplyScalar(0.04);
       sPos.set([p.x - side.x, p.y - side.y, p.z - side.z, p.x + side.x, p.y + side.y, p.z + side.z], i * 6);
-      const u = (t * ROPE_LEN) / 0.8;
+      const u = (t * len) / 0.8;
       sUv.set([u, 0, u, 1], i * 4);
     }
     strapGeo.attributes.position.needsUpdate = true;
@@ -474,15 +487,16 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     strapGeo.computeBoundingSphere();
   }
 
-  // Pointer: grab anywhere on the card, drag to pull, short tap flips.
+  // Pointer, on the window: only touches that land on the card are ours; everything else reaches the page.
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const plane = new THREE.Plane(zAxis.clone(), 0);
   let down: { x: number; y: number; t: number } | null = null;
   let lastX = 0;
+  let swallowClick = false;
+  const root = document.documentElement;
   const pick = (ev: { clientX: number; clientY: number }) => {
-    const rect = canvas.getBoundingClientRect();
-    ndc.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
+    ndc.set((ev.clientX / window.innerWidth) * 2 - 1, -(ev.clientY / window.innerHeight) * 2 + 1);
     ray.setFromCamera(ndc, camera);
   };
   const hitCard = (ev: { clientX: number; clientY: number }) => {
@@ -491,23 +505,32 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     return ray.intersectObjects([front, back, body], false)[0];
   };
 
-  canvas.addEventListener('pointerdown', (ev) => {
-    const h = hitCard(ev);
-    if (!h) {
-      return;
-    }
-    canvas.setPointerCapture(ev.pointerId);
-    down = { x: ev.clientX, y: ev.clientY, t: performance.now() };
-    lastX = ev.clientX;
-    grabbed = true;
-    grabOffset.subVectors(pts[RING], h.point);
-    grabTarget.copy(pts[RING]);
-    canvas.style.cursor = 'grabbing';
-    wake();
-  });
-  canvas.addEventListener('pointermove', (ev) => {
+  window.addEventListener(
+    'pointerdown',
+    (ev) => {
+      if (ev.button !== 0) {
+        return;
+      }
+      const h = hitCard(ev);
+      if (!h) {
+        return;
+      }
+      ev.preventDefault();
+      down = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+      lastX = ev.clientX;
+      grabbed = true;
+      grabOffset.subVectors(pts[RING], h.point);
+      grabTarget.copy(pts[RING]);
+      root.classList.add('badge-dragging');
+      wake();
+    },
+    { capture: true },
+  );
+  window.addEventListener('pointermove', (ev) => {
     if (!grabbed) {
-      canvas.style.cursor = hitCard(ev) ? 'grab' : 'default';
+      if (ev.pointerType === 'mouse') {
+        root.classList.toggle('badge-hover', !!hitCard(ev));
+      }
 
       return;
     }
@@ -515,11 +538,11 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     plane.constant = -(pts[RING].z - grabOffset.z);
     if (ray.ray.intersectPlane(plane, tmp)) {
       grabTarget.copy(tmp).add(grabOffset);
-      // Keep the pulled card inside the frame and below the hook.
+      // Anywhere on screen, but keep the whole card visible.
       const top = camera.position.z * Math.tan(THREE.MathUtils.degToRad(15));
       const half = top * camera.aspect;
       grabTarget.x = THREE.MathUtils.clamp(grabTarget.x, -half + W / 2, half - W / 2);
-      grabTarget.y = THREE.MathUtils.clamp(grabTarget.y, -top + CARD_LEN, anchor.y - 0.2);
+      grabTarget.y = THREE.MathUtils.clamp(grabTarget.y, -top + CARD_LEN, top - 0.1);
     }
     twistVel = THREE.MathUtils.clamp(twistVel + (ev.clientX - lastX) * 0.01, -4, 4);
     lastX = ev.clientX;
@@ -530,7 +553,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
       return;
     }
     grabbed = false;
-    canvas.style.cursor = 'grab';
+    swallowClick = true;
+    root.classList.remove('badge-dragging');
     if (down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6 && performance.now() - down.t < 350) {
       flipped = !flipped;
       twistVel += flipped ? 3 : -3;
@@ -538,10 +562,22 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     down = null;
     wake();
   };
-  canvas.addEventListener('pointerup', release);
-  canvas.addEventListener('pointercancel', release);
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  // The click that ends a drag or tap on the card must not reach the link underneath.
+  window.addEventListener(
+    'click',
+    (ev) => {
+      if (swallowClick) {
+        swallowClick = false;
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    },
+    { capture: true },
+  );
   // Block page scroll only when a finger lands on the card.
-  canvas.addEventListener(
+  window.addEventListener(
     'touchstart',
     (ev) => {
       const t = ev.touches[0];
@@ -552,9 +588,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     { passive: false },
   );
 
-  // Render while visible and moving; sleep when at rest.
+  // Render while moving; sleep when at rest.
   let raf = 0;
-  let visible = true;
   let idle = 0;
   let last = performance.now();
   const before = new THREE.Vector3();
@@ -569,45 +604,66 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     step(dt / 2);
     place();
     renderer.render(scene, camera);
-    const moving = grabbed || before.distanceTo(pts[RING]) > 1e-5 || Math.abs(twistVel) > 1e-3;
+    const moving = grabbed || before.distanceTo(pts[RING]) > 1e-5 || Math.abs(twistVel) > 1e-3 || segLen - SEG > 1e-4;
     idle = moving ? 0 : idle + 1;
-    if (visible && idle < 30) {
+    if (idle < 30) {
       raf = requestAnimationFrame(frame);
     }
   }
   function wake() {
     idle = 0;
-    if (!raf && visible) {
+    if (!raf) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
   }
+
+  // Layout: desktop hangs the hook over the left column; phones hang it at the top of the page and
+  // let it scroll away with the page.
+  let wide = true;
+  let worldPerPx = 0.003;
+  let hookBaseY = 1;
+  const placeHook = () => {
+    anchor.y = wide ? hookBaseY : hookBaseY + window.scrollY * worldPerPx;
+    hook.position.copy(anchor);
+  };
   const resize = () => {
-    const { width, height } = host.getBoundingClientRect();
+    const width = window.innerWidth;
+    const height = window.innerHeight;
     renderer.setSize(width, height, false);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     camera.aspect = width / Math.max(height, 1);
-    camera.position.set(0, 0, width < 520 ? 5.0 : 5.3);
+    wide = width >= 960;
+    camera.position.set(0, 0, wide ? 5.3 : 6.4);
     camera.updateProjectionMatrix();
-    // Hook sits just below the top edge of the stage.
     const top = camera.position.z * Math.tan(THREE.MathUtils.degToRad(15));
-    anchor.y = top - 0.16;
-    hook.position.set(0, anchor.y, 0);
+    worldPerPx = (2 * top) / height;
+    const stage = host.getBoundingClientRect();
+    const hookPx = wide ? stage.left + stage.width / 2 : width / 2;
+    anchor.x = (hookPx - width / 2) * worldPerPx;
+    hookBaseY = wide ? top - 0.16 : top - (stage.top + window.scrollY + 24) * worldPerPx;
+    placeHook();
     wake();
   };
-  new ResizeObserver(resize).observe(host);
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    wake();
-  }).observe(host);
+  window.addEventListener('resize', resize);
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!wide) {
+        placeHook();
+        wake();
+      }
+    },
+    { passive: true },
+  );
   resize();
   // Start already hanging straight under the hook, so nothing moves until touched.
   pts.forEach((p, i) => {
-    p.set(0, anchor.y - SEG * i, 0);
+    p.set(anchor.x, anchor.y - SEG * i, 0);
     prev[i].copy(p);
   });
-  bottom.set(0, pts[RING].y - CARD_LEN, 0);
+  bottom.set(anchor.x, pts[RING].y - CARD_LEN, 0);
   bottomPrev.copy(bottom);
   wake();
 }
