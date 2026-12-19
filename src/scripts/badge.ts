@@ -512,7 +512,10 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const basis = new THREE.Matrix4();
   const twistQ = new THREE.Quaternion();
   const side = new THREE.Vector3();
-  const curve = new THREE.CatmullRomCurve3(pts);
+  const entry = new THREE.Vector3();
+  const inside = new THREE.Vector3();
+  const strapPts = [...pts.slice(0, RING), entry, inside];
+  const curve = new THREE.CatmullRomCurve3(strapPts);
   const sp = new THREE.Vector3();
   const st = new THREE.Vector3();
   // Lite path: a pre-blurred shadow card that follows the badge, instead of a shadow map.
@@ -557,8 +560,11 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     key.target.position.copy(ring0).addScaledVector(up, -DROP);
     key.position.copy(key.target.position).add(tmp.set(-1.6, 2.6, 4));
 
-    // Reuse one curve and scratch vectors: no allocation per frame.
-    curve.points = pts;
+    // The strap's last stretch bends into the crimp along the card's own axis, so at any angle
+    // the fabric runs into the metal instead of ending beside it. Reused vectors: no allocation.
+    entry.copy(ring0).addScaledVector(up, 0.09);
+    inside.copy(ring0).addScaledVector(up, -0.02);
+    curve.points = strapPts;
     const len = segLen * SEGMENTS;
     for (let i = 0; i <= STRIP; i++) {
       const t = i / STRIP;
