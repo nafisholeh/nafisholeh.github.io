@@ -452,8 +452,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   for (let i = 0; i < leadUv.count; i++) {
     leadUv.setX(i, (leadUv.getX(i) * LEAD) / 0.8);
   }
+  leadGeo.rotateZ(Math.PI / 2);
   const lead = new THREE.Mesh(leadGeo, strap.material);
-  lead.rotation.z = Math.PI / 2;
   lead.castShadow = true;
   scene.add(lead);
 
@@ -585,6 +585,10 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
     // The strap's last stretch bends into the crimp along the card's own axis, so at any angle
     // the fabric runs into the metal instead of ending beside it. Reused vectors: no allocation.
+    // Out-of-view lead continues the strap's first stretch in a straight line, so its shadow tilts with it.
+    strapDir.subVectors(pts[0], pts[1]).normalize();
+    lead.position.copy(anchor).addScaledVector(strapDir, LEAD / 2);
+    lead.quaternion.setFromUnitVectors(yAxis, strapDir);
     // Strap end: aligned with the strap's own last stretch, pivoting freely at the ring.
     strapDir.subVectors(pts[RING - 2], ring0).normalize();
     crimpTop.copy(ring0).addScaledVector(strapDir, CRIMP_TOP);
@@ -795,7 +799,6 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     // The strap comes from just above the top edge, as if hanging from something out of view.
     anchor.y = top + 0.02;
     hook.position.copy(anchor);
-    lead.position.set(anchor.x, anchor.y + LEAD / 2, 0);
     wake();
   };
   window.addEventListener('resize', resize);
