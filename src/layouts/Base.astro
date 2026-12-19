@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+import { site } from '../site';
+
+interface Props {
+  title: string;
+  description: string;
+  reader?: boolean;
+}
+const { title, description, reader = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content={reader ? '#f5f4ef' : '#ffffff'} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body class={reader ? 'reader' : ''}>
+    <div class="wrap">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="/">{site.name}<span>.</span></a>
+        <div class="nav-links">
+          <a href="/#work">Case studies</a>
+          <a href={site.links.github}>GitHub</a>
+          {site.links.linkedin && <a href={site.links.linkedin}>LinkedIn</a>}
+          {site.links.cv && <a class="btn" href={site.links.cv}>Download CV</a>}
+        </div>
+      </nav>
+    </div>
+    <slot />
+  </body>
+</html>

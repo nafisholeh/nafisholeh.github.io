@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+
+const work = (await getCollection('work')).sort((a, b) => b.data.period.localeCompare(a.data.period));
+const published = new Set(work.map((w) => w.id));
+const metrics = site.metrics.filter((m) => published.has(m.source));
+---
+<Base title={`${site.fullName} · Software engineer`} description={site.intro}>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>{site.headline}</h1>
+        <p>{site.intro}</p>
+      </div>
+      {metrics.length > 0 && (
+        <div class="metrics">
+          {metrics.map((m) => (
+            <div class={`metric ${m.tone}`}><b>{m.value}</b><span>{m.label}</span></div>
+          ))}
+        </div>
+      )}
+    </section>
+
+    <h2 class="section-label" id="work">Case studies</h2>
+    {work.length === 0 ? (
+      <p class="empty">Case studies are on their way.</p>
+    ) : (
+      <div class="cards">
+        {work.map((w) => (
+          <a class="card" href={`/work/${w.id}/`}>
+            {w.data.draft && <span class="draft">Draft · local only</span>}
+            <span class="tag">{w.data.tags[0] ?? 'Engineering'} · {w.data.period.slice(0, 4)}</span>
+            <h2>{w.data.title}</h2>
+            <p>{w.data.summary}</p>
+          </a>
+        ))}
+      </div>
+    )}
+
+    <footer class="foot">
+      <span>© {new Date().getFullYear()} {site.fullName}</span>
+      <a href={site.links.github}>GitHub</a>
+      {site.links.linkedin && <a href={site.links.linkedin}>LinkedIn</a>}
+    </footer>
+  </main>
+</Base>
