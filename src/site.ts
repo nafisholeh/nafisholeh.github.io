@@ -12,6 +12,10 @@ export const site = {
   badgeMetrics: [
     { value: '50,000+', label: 'app downloads' },
   ],
+  // Case studies shown first on the home page, in this order. The rest sit behind "Show all".
+  featured: ['muslimnesia-rebuild', 'kw-map-demo', 'exodus-cloud-backup', 'kw-team-lead'],
+  // PostHog project key (public by design, safe to commit). Empty = no analytics.
+  analytics: { key: '', apiHost: 'https://us.i.posthog.com', domain: 'nafisholeh.github.io' },
   links: {
     github: 'https://github.com/nafisholeh',
     linkedin: 'https://www.linkedin.com/in/rachmad-nafisholeh/',

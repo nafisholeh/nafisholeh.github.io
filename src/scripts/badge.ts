@@ -1,6 +1,7 @@
 // Lanyard ID badge hanging from a wall hook: Verlet rope + rigid card, soft studio light and a cast shadow.
 // Drag to pull it, release to let it swing, tap to flip.
 import * as THREE from 'three';
+import { track } from './track';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export interface BadgeData {
@@ -613,6 +614,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     return ray.intersectObjects([front, back, body], false)[0];
   };
 
+  let pull = 0;
+  let leftWindow = false;
   window.addEventListener(
     'pointerdown',
     (ev) => {
@@ -631,6 +634,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
         // capture is best effort
       }
       down = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+      pull = 0;
+      leftWindow = false;
       lastX = ev.clientX;
       grabbed = true;
       grabOffset.subVectors(pts[RING], h.point);
@@ -659,6 +664,10 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
         grabTarget.copy(anchor).addScaledVector(tmp.normalize(), 14);
       }
     }
+    if (down) {
+      pull = Math.max(pull, Math.hypot(ev.clientX - down.x, ev.clientY - down.y));
+    }
+    leftWindow ||= ev.clientX < 0 || ev.clientY < 0 || ev.clientX > innerWidth || ev.clientY > innerHeight;
     twistVel = THREE.MathUtils.clamp(twistVel + (ev.clientX - lastX) * 0.01, -4, 4);
     lastX = ev.clientX;
     wake();
@@ -677,6 +686,9 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     if (down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6 && performance.now() - down.t < 350) {
       flipped = !flipped;
       twistVel += flipped ? 3 : -3;
+      track('badge_flip', { side: flipped ? 'back_qr' : 'front', pointer: ev.pointerType || 'unknown' });
+    } else if (down) {
+      track('badge_drag', { ms: Math.round(performance.now() - down.t), pull_px: Math.round(pull), left_window: leftWindow, pointer: ev.pointerType || 'unknown' });
     }
     down = null;
     wake();

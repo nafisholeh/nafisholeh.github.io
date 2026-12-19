@@ -40,5 +40,20 @@ const { title, description, reader = false, home = false } = Astro.props;
       </nav>
     </div>
     <slot />
+    <script>
+      import { site } from '../site';
+      import { startAnalytics, trackClicks } from '../scripts/track';
+      const test = import.meta.env.PUBLIC_ANALYTICS_TEST === '1';
+      const key = test ? 'phc_test' : site.analytics.key;
+      if (key && (test || location.hostname === site.analytics.domain)) {
+        trackClicks();
+        const start = () => startAnalytics(key, site.analytics.apiHost, test);
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(start, { timeout: 3000 });
+        } else {
+          setTimeout(start, 1000);
+        }
+      }
+    </script>
   </body>
 </html>

@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../site';
+
+const { w } = Astro.props as { w: CollectionEntry<'work'> };
+---
+<article class="card">
+  {w.data.draft && <span class="draft">Draft · local only</span>}
+  <span class="tag">
+    {site.orgs[w.data.org] ? <a class="org" href={site.orgs[w.data.org]}>{w.data.org}</a> : w.data.org}
+    {' · '}{w.data.tags[0] ?? 'Engineering'}
+  </span>
+  <h2><a class="stretch" href={`/work/${w.id}/`}>{w.data.title}</a></h2>
+  <p>{w.data.summary}</p>
+</article>

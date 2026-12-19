@@ -188,3 +188,19 @@ html.badge-ready .badge-hint { opacity: 1; transition: opacity 0.5s ease 0.3s; }
 .badge-overlay { opacity: 0; transition: opacity 0.6s ease; }
 html.badge-ready .badge-overlay { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .bl-strap, .bl-swing, .bl-card::after { animation: none; } }
+
+/* Home: hand-picked case studies first, the rest behind a native disclosure. */
+.cards-featured { padding-bottom: 0; }
+.more-cases { margin: 24px 0 72px; }
+.more-cases > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #dcc1b4; background: rgba(250, 247, 240, 0.6); color: var(--accent); font-weight: 500; }
+.more-cases > summary::-webkit-details-marker { display: none; }
+.more-cases > summary::after { content: '↓'; font-family: var(--mono); transition: transform 0.2s; }
+.more-cases[open] > summary::after { transform: rotate(180deg); }
+.more-cases > summary:hover { background: var(--warm-bg); color: var(--accent-dark); }
+.more-cases > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.more-cases .when-open, .more-cases[open] .when-closed { display: none; }
+.more-cases[open] .when-open { display: inline; }
+.more-cases[open] > summary { margin-bottom: 20px; }
+.more-cases > .cards { padding-bottom: 0; }
+.foot-note { flex-basis: 100%; font-size: 12.5px; }
+@media (prefers-reduced-motion: reduce) { .more-cases > summary::after { transition: none; } }
