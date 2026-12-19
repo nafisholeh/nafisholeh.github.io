@@ -32,8 +32,8 @@ const { title, description, reader = false } = Astro.props;
         <a class="brand" href="/">{site.name}<span>.</span></a>
         <div class="nav-links">
           <a href="/#work">Case studies</a>
-          <a href={site.links.github}>GitHub</a>
-          {site.links.linkedin && <a href={site.links.linkedin}>LinkedIn</a>}
+          <a class="nav-secondary" href={site.links.github}>GitHub</a>
+          {site.links.linkedin && <a class="nav-secondary" href={site.links.linkedin}>LinkedIn</a>}
           {site.links.cv && <a class="btn" href={site.links.cv}>Download CV</a>}
         </div>
       </nav>

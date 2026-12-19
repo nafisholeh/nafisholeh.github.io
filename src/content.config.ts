@@ -18,6 +18,7 @@ const work = defineCollection({
     tags: z.array(z.string()).default([]),
     org: z.string().default('Appvantage'),
     impact: z.number().default(0),
+    visual: z.any().optional(),
     draft: z.boolean().default(false),
   }),
 });

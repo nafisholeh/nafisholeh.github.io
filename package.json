@@ -9,9 +9,13 @@
     "drafts": "PREVIEW_DRAFTS=1 astro dev"
   },
   "dependencies": {
-    "astro": "^6.4.8"
+    "astro": "^6.4.8",
+    "three": "^0.187.0"
   },
   "overrides": {
     "vite": "^7"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0"
   }
 }
