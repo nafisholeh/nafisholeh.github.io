@@ -11,6 +11,15 @@ export const site = {
     linkedin: 'https://www.linkedin.com/in/rachmad-nafisholeh/',
     cv: '/cv.pdf',
   },
+  // Company name → website. Empty URL shows the name without a link.
+  orgs: {
+    Appvantage: 'https://www.appvantage.co/about',
+    Exodus: 'https://www.exodus.com/',
+    'Keller Williams': 'https://www.kw.com/',
+    AskNeedle: 'https://www.askneedle.com/',
+    Muslimnesia: '', // site is offline
+    Freelance: '',
+  } as Record<string, string>,
   // A metric shows only when the case study it comes from is published.
   metrics: [
   ],

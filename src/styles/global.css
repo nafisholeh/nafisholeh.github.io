@@ -51,8 +51,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .metric.cool { background: var(--cool-bg); } .metric.cool b { color: var(--cool-ink); } .metric.cool span { color: var(--cool-label); }
 .section-label { margin: 56px 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding-bottom: 72px; }
-.card { border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px; color: var(--ink); }
-.card:hover { border-color: var(--accent); text-decoration: none; color: var(--ink); }
+.card { position: relative; border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px; color: var(--ink); }
+.card:hover, .card:focus-within { border-color: var(--accent); }
+.card .stretch { color: inherit; }
+.card .stretch::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+.card .stretch:hover { text-decoration: none; }
+.card .org { position: relative; z-index: 1; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .card .tag { font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
 .card h2 { margin: 0; font-family: var(--display); font-size: 20px; line-height: 1.25; font-weight: 600; }
 .card p { margin: 0; font-size: 15px; color: var(--ink-soft); }

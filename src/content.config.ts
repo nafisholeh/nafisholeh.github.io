@@ -16,7 +16,8 @@ const work = defineCollection({
     period: z.string(),
     summary: z.string(),
     tags: z.array(z.string()).default([]),
-    org: z.string().default('Current role'),
+    org: z.string().default('Appvantage'),
+    impact: z.number().default(0),
     draft: z.boolean().default(false),
   }),
 });

@@ -3,7 +3,10 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { site } from '../site';
 
-const work = (await getCollection('work')).sort((a, b) => b.data.period.localeCompare(a.data.period));
+// Highest impact first; recruiters care about outcome, not date.
+const work = (await getCollection('work')).sort(
+  (a, b) => b.data.impact - a.data.impact || b.data.period.localeCompare(a.data.period),
+);
 const published = new Set(work.map((w) => w.id));
 const metrics = site.metrics.filter((m) => published.has(m.source));
 ---
@@ -29,12 +32,15 @@ const metrics = site.metrics.filter((m) => published.has(m.source));
     ) : (
       <div class="cards">
         {work.map((w) => (
-          <a class="card" href={`/work/${w.id}/`}>
+          <article class="card">
             {w.data.draft && <span class="draft">Draft · local only</span>}
-            <span class="tag">{w.data.org} · {w.data.tags[0] ?? 'Engineering'} · {w.data.period.slice(0, 4)}</span>
-            <h2>{w.data.title}</h2>
+            <span class="tag">
+              {site.orgs[w.data.org] ? <a class="org" href={site.orgs[w.data.org]}>{w.data.org}</a> : w.data.org}
+              {' · '}{w.data.tags[0] ?? 'Engineering'}
+            </span>
+            <h2><a class="stretch" href={`/work/${w.id}/`}>{w.data.title}</a></h2>
             <p>{w.data.summary}</p>
-          </a>
+          </article>
         ))}
       </div>
     )}
