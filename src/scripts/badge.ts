@@ -382,22 +382,30 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   ring.position.y = HOLE_Y + R; // its lowest point passes through the tab's hole
   ring.rotation.y = 1.15;
   const strapColor = new THREE.MeshStandardMaterial({ color: '#353b58', roughness: 0.9 });
+  // Strap-end hardware lives with the strap, not the card: it points wherever the strap points.
+  // The split ring is the free pivot between the two, as on a real lanyard.
   const loop = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.009, 10, 28), strapColor);
-  loop.position.y = HOLE_Y + 2 * R + 0.004; // wraps the ring's top
-  loop.rotation.y = 1.15 - Math.PI / 2;
+  loop.position.y = R + 0.004; // wraps the ring where the strap pulls
+  loop.rotation.y = Math.PI / 2;
   loop.scale.set(1, 1.25, 0.55);
   const crimp = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.05, 0.026), steel);
-  crimp.position.y = HOLE_Y + 2 * R + 0.045;
+  crimp.position.y = R + 0.045;
+  const CRIMP_TOP = R + 0.07;
+  const strapEnd = new THREE.Group();
+  strapEnd.add(loop, crimp);
+  strapEnd.traverse((o) => {
+    o.castShadow = !lite;
+  });
   const inner = new THREE.Group();
-  inner.add(body, front, back, clip, rivet, tab, ring, loop, crimp);
-  // The strap's last particle sits at the top of the crimp.
-  inner.position.y = -(crimp.position.y + 0.025);
+  inner.add(body, front, back, clip, rivet, tab, ring);
+  // The rope's last particle is the ring's centre: the pivot.
+  inner.position.y = -ring.position.y;
   inner.traverse((o) => {
     o.castShadow = true;
   });
   const card = new THREE.Group();
   card.add(inner);
-  scene.add(card);
+  scene.add(card, strapEnd);
 
   // Wall hook the strap hangs from.
   const hook = new THREE.Group();
@@ -439,8 +447,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const anchor = new THREE.Vector3(0, 1.1, 0);
   const pts = Array.from({ length: SEGMENTS + 1 }, (_, i) => new THREE.Vector3(0, anchor.y - SEG * i, 0));
   const prev = pts.map((p) => p.clone());
-  const DROP = -inner.position.y; // strap end to card centre
-  const CARD_LEN = DROP + H / 2; // strap end to card bottom
+  const DROP = -inner.position.y; // pivot to card centre
+  const CARD_LEN = DROP + H / 2; // pivot to card bottom
   const RING = SEGMENTS;
   const bottom = new THREE.Vector3(0, pts[RING].y - CARD_LEN, 0);
   const bottomPrev = bottom.clone();
@@ -512,9 +520,9 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const basis = new THREE.Matrix4();
   const twistQ = new THREE.Quaternion();
   const side = new THREE.Vector3();
-  const entry = new THREE.Vector3();
-  const inside = new THREE.Vector3();
-  const strapPts = [...pts.slice(0, RING), entry, inside];
+  const crimpTop = new THREE.Vector3();
+  const strapDir = new THREE.Vector3();
+  const strapPts = [...pts.slice(0, RING - 1), crimpTop];
   const curve = new THREE.CatmullRomCurve3(strapPts);
   const sp = new THREE.Vector3();
   const st = new THREE.Vector3();
@@ -562,8 +570,11 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
     // The strap's last stretch bends into the crimp along the card's own axis, so at any angle
     // the fabric runs into the metal instead of ending beside it. Reused vectors: no allocation.
-    entry.copy(ring0).addScaledVector(up, 0.09);
-    inside.copy(ring0).addScaledVector(up, -0.02);
+    // Strap end: aligned with the strap's own last stretch, pivoting freely at the ring.
+    strapDir.subVectors(pts[RING - 2], ring0).normalize();
+    crimpTop.copy(ring0).addScaledVector(strapDir, CRIMP_TOP);
+    strapEnd.position.copy(ring0);
+    strapEnd.quaternion.setFromUnitVectors(yAxis, strapDir);
     curve.points = strapPts;
     const len = segLen * SEGMENTS;
     for (let i = 0; i <= STRIP; i++) {
