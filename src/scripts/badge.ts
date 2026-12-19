@@ -309,18 +309,20 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const key = new THREE.DirectionalLight('#ffffff', 1.15);
   key.position.set(-1.6, 2.6, 4);
   key.castShadow = !lite;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(2048, 2048);
   key.shadow.bias = -0.0004;
   const sc = key.shadow.camera;
   sc.left = -2;
   sc.right = 2;
-  sc.top = 3; // room above the card for the strap's shadow up to the top of the page
+  sc.top = 2;
   sc.bottom = -2;
   sc.near = 1;
   sc.far = 10;
   scene.add(key, key.target);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.16 }));
-  wall.position.z = -0.45;
+  // Wall close behind the badge: the shadow stays tight to the strap and drifts little with perspective.
+  // No depth write, so a card flipping edge-on is never hidden behind it.
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16, depthWrite: false }));
+  wall.position.z = -0.2;
   wall.receiveShadow = true;
   scene.add(wall);
 
@@ -564,6 +566,36 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
     return m;
   })();
+  // Shadow box fitted every frame around the whole badge, from the out-of-view lead to the card bottom,
+  // so no part of the strap's shadow is ever cut off, wherever the card is dragged.
+  const LIGHT = new THREE.Vector3(-1.6, 2.6, 4);
+  const lightDir = LIGHT.clone().normalize();
+  const box = new THREE.Box3();
+  const leadTop = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  function fitShadow(leadDir: THREE.Vector3) {
+    leadTop.copy(anchor).addScaledVector(leadDir, LEAD);
+    box.makeEmpty().expandByPoint(leadTop).expandByPoint(bottom);
+    pts.forEach((q) => box.expandByPoint(q));
+    box.getCenter(key.target.position);
+    key.position.copy(key.target.position).add(LIGHT);
+    let r = 0;
+    for (const q of [leadTop, bottom, ...pts]) {
+      v.subVectors(q, key.target.position);
+      r = Math.max(r, v.addScaledVector(lightDir, -v.dot(lightDir)).length());
+    }
+    r += 0.6; // card half-width plus soft edge
+    const sc = key.shadow.camera;
+    if (Math.abs(sc.right - r) > 0.02) {
+      sc.left = -r;
+      sc.right = r;
+      sc.top = r;
+      sc.bottom = -r;
+      sc.near = Math.max(0.1, LIGHT.length() - r - 1);
+      sc.far = LIGHT.length() + r + 1;
+      sc.updateProjectionMatrix();
+    }
+  }
   function place() {
     const ring0 = pts[RING];
     up.subVectors(ring0, bottom).normalize();
@@ -579,9 +611,6 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
       fake.rotation.z = Math.atan2(-up.x, up.y);
       fake.scale.x = Math.max(0.15, Math.abs(Math.cos(twist)));
     }
-    // Light and its shadow box travel with the card, so the shadow works anywhere on the page.
-    key.target.position.copy(ring0).addScaledVector(up, -DROP);
-    key.position.copy(key.target.position).add(tmp.set(-1.6, 2.6, 4));
 
     // The strap's last stretch bends into the crimp along the card's own axis, so at any angle
     // the fabric runs into the metal instead of ending beside it. Reused vectors: no allocation.
@@ -589,6 +618,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     strapDir.subVectors(pts[0], pts[1]).normalize();
     lead.position.copy(anchor).addScaledVector(strapDir, LEAD / 2);
     lead.quaternion.setFromUnitVectors(yAxis, strapDir);
+    fitShadow(strapDir);
     // Strap end: aligned with the strap's own last stretch, pivoting freely at the ring.
     strapDir.subVectors(pts[RING - 2], ring0).normalize();
     crimpTop.copy(ring0).addScaledVector(strapDir, CRIMP_TOP);
