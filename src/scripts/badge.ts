@@ -18,10 +18,14 @@ export interface BadgeData {
 
 const W = 0.86;
 const H = 1.36;
-const ROPE_LEN = 0.92;
-const SEGMENTS = 12;
+// The strap hangs from a pivot above the top of the page, so the strap and its shadow both run off
+// the top edge with no end in view, wherever the card is dragged. 0.92 of strap shows below the edge.
+const PIVOT_UP = 0.6;
+const ROPE_LEN = 0.92 + PIVOT_UP;
+const SEGMENTS = 20;
 const SEG = ROPE_LEN / SEGMENTS;
-const GRAVITY_Y = -9.8;
+// Gravity scaled with the longer strap so the swing keeps the timing of the original 0.92 strap.
+const GRAVITY_Y = (-9.8 * ROPE_LEN) / 0.92;
 const TEX_W = 1024;
 const TEX_H = Math.round((TEX_W * H) / W);
 const INK = '#1f2320';
@@ -427,7 +431,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   scene.add(hook);
 
   // Strap: a flat ribbon rebuilt along the rope each frame.
-  const STRIP = lite ? 40 : 72;
+  const STRIP = lite ? 64 : 112;
   const strapGeo = new THREE.BufferGeometry();
   const sPos = new Float32Array((STRIP + 1) * 2 * 3);
   const sUv = new Float32Array((STRIP + 1) * 2 * 2);
@@ -445,18 +449,6 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   );
   strap.castShadow = true;
   scene.add(strap);
-  // Out-of-view strap above the hook point: the light comes from above, so the strap's shadow on the
-  // wall falls lower than the strap itself. This piece keeps that shadow running to the top of the page.
-  const LEAD = 0.8;
-  const leadGeo = new THREE.PlaneGeometry(LEAD, 0.08);
-  const leadUv = leadGeo.attributes.uv as THREE.BufferAttribute;
-  for (let i = 0; i < leadUv.count; i++) {
-    leadUv.setX(i, (leadUv.getX(i) * LEAD) / 0.8);
-  }
-  leadGeo.rotateZ(Math.PI / 2);
-  const lead = new THREE.Mesh(leadGeo, strap.material);
-  lead.castShadow = true;
-  scene.add(lead);
 
   // Physics: rope particles (last one is the ring) plus a card-bottom particle.
   // The strap behaves like a retractable badge reel: it pays out while pulled and winds back on release.
@@ -514,7 +506,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
       prev[RING].copy(pts[RING]);
       pts[RING].lerp(grabTarget, 0.45);
     }
-    for (let k = 0; k < 18; k++) {
+    for (let k = 0; k < 24; k++) {
       pts[0].copy(anchor);
       for (let i = 0; i < SEGMENTS; i++) {
         const wa = i === 0 ? 0 : 0.5;
@@ -565,21 +557,19 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
     return m;
   })();
-  // Shadow box fitted every frame around the whole badge, from the out-of-view lead to the card bottom,
+  // Shadow box fitted every frame around the whole badge, from the pivot to the card bottom,
   // so no part of the strap's shadow is ever cut off, wherever the card is dragged.
   const LIGHT = new THREE.Vector3(-1.6, 2.6, 4);
   const lightDir = LIGHT.clone().normalize();
   const box = new THREE.Box3();
-  const leadTop = new THREE.Vector3();
   const v = new THREE.Vector3();
-  function fitShadow(leadDir: THREE.Vector3) {
-    leadTop.copy(anchor).addScaledVector(leadDir, LEAD);
-    box.makeEmpty().expandByPoint(leadTop).expandByPoint(bottom);
+  function fitShadow() {
+    box.makeEmpty().expandByPoint(bottom);
     pts.forEach((q) => box.expandByPoint(q));
     box.getCenter(key.target.position);
     key.position.copy(key.target.position).add(LIGHT);
     let r = 0;
-    for (const q of [leadTop, bottom, ...pts]) {
+    for (const q of [bottom, ...pts]) {
       v.subVectors(q, key.target.position);
       r = Math.max(r, v.addScaledVector(lightDir, -v.dot(lightDir)).length());
     }
@@ -613,11 +603,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
     // The strap's last stretch bends into the crimp along the card's own axis, so at any angle
     // the fabric runs into the metal instead of ending beside it. Reused vectors: no allocation.
-    // Out-of-view lead continues the strap's first stretch in a straight line, so its shadow tilts with it.
-    strapDir.subVectors(pts[0], pts[1]).normalize();
-    lead.position.copy(anchor).addScaledVector(strapDir, LEAD / 2);
-    lead.quaternion.setFromUnitVectors(yAxis, strapDir);
-    fitShadow(strapDir);
+    fitShadow();
     // Strap end: aligned with the strap's own last stretch, pivoting freely at the ring.
     strapDir.subVectors(pts[RING - 2], ring0).normalize();
     crimpTop.copy(ring0).addScaledVector(strapDir, CRIMP_TOP);
@@ -825,8 +811,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     const stage = host.getBoundingClientRect();
     const hookPx = wide ? stage.left + stage.width / 2 : width / 2;
     anchor.x = (hookPx - width / 2) * worldPerPx;
-    // The strap comes from just above the top edge, as if hanging from something out of view.
-    anchor.y = top + 0.02;
+    // The pivot sits out of view above the top edge.
+    anchor.y = top + PIVOT_UP;
     hook.position.copy(anchor);
     wake();
   };
