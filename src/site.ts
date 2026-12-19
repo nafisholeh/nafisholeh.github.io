@@ -3,9 +3,9 @@ export const site = {
   name: 'Nafis',
   fullName: 'Rachmad Nafisholeh',
   role: 'Software engineer',
-  headline: 'Software engineer who ships the fix and the proof.',
+  headline: 'I build with AI, and I make it prove its work.',
   intro:
-    'Eight years building web and mobile products people rely on: a crypto wallet, a CRM for about 200,000 real estate agents, an app with more than 50,000 downloads, and today a sales platform for car brands. I care about fast software, safe changes to live data, and proof that my work does what it should.',
+    'Eight years building web and mobile products people rely on: a crypto wallet, a CRM for about 200,000 real estate agents, an app with more than 50,000 downloads, and today a sales platform for car brands. I work AI-first: AI helps me plan and write code, and an AI tester I built checks every change in the real app before it ships.',
   // Badge photo: put the file in public/ and set e.g. '/badge-photo.jpg'. Empty shows the monogram.
   photo: '',
   badgeLine: '8 years · web, mobile, backend',
