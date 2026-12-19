@@ -16,7 +16,7 @@ export interface BadgeData {
 
 const W = 0.86;
 const H = 1.36;
-const ROPE_LEN = 1.4;
+const ROPE_LEN = 1.0;
 const SEGMENTS = 12;
 const SEG = ROPE_LEN / SEGMENTS;
 const GRAVITY_Y = -9.8;
@@ -262,7 +262,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   ]).catch(() => undefined);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // Full-screen overlay: cap resolution so dragging stays at full frame rate on laptops and phones.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -401,8 +402,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const tmp = new THREE.Vector3();
 
   const integrate = (p: THREE.Vector3, q: THREE.Vector3, dt: number) => {
-    // Extra drag while the reel winds in, so the card does not get flung over the hook.
-    const damp = !grabbed && segLen > SEG * 1.05 ? 0.95 : 0.988;
+    // A little extra air drag only while the reel is still winding in after a long pull.
+    const damp = !grabbed && segLen > SEG * 1.2 ? 0.972 : 0.986;
     const vx = (p.x - q.x) * damp;
     const vy = (p.y - q.y) * damp;
     const vz = (p.z - q.z) * 0.95;
@@ -420,10 +421,11 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   };
 
   function step(dt: number) {
+    // Reel: pays out only past the strap's natural reach, winds back gently (no yank).
     if (grabbed) {
-      segLen = Math.max(SEG, (anchor.distanceTo(grabTarget) / SEGMENTS) * 1.04);
-    } else {
-      segLen += (SEG - segLen) * 0.03;
+      segLen = Math.max(segLen, SEG, (anchor.distanceTo(grabTarget) / SEGMENTS) * 1.02);
+    } else if (segLen > SEG) {
+      segLen = Math.max(SEG, segLen - (segLen - SEG) * 0.02 - 0.0004);
     }
     for (let i = 1; i <= SEGMENTS; i++) {
       if (!(grabbed && i === RING)) {
@@ -433,7 +435,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     integrate(bottom, bottomPrev, dt);
     if (grabbed) {
       prev[RING].copy(pts[RING]);
-      pts[RING].lerp(grabTarget, 0.45);
+      pts[RING].lerp(grabTarget, 0.7);
     }
     for (let k = 0; k < 18; k++) {
       pts[0].copy(anchor);
@@ -644,7 +646,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     const hookPx = wide ? stage.left + stage.width / 2 : width / 2;
     anchor.x = (hookPx - width / 2) * worldPerPx;
     // The strap comes from above the top edge, as if hanging from something out of view.
-    hookBaseY = top + 0.42;
+    hookBaseY = top + 0.04;
     placeHook();
     wake();
   };
