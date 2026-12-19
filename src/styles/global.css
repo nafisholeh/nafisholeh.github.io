@@ -157,3 +157,30 @@ body.home .foot { border-top-color: rgba(15, 23, 42, 0.08); }
 .art { margin: 0 0 36px; }
 .art svg { display: block; width: 100%; height: auto; }
 
+
+/* Badge loading: a strap drops in and a card-shaped skeleton sways where the 3D card will hang,
+   then the 3D cross-fades in. The still card is only for visitors without 3D. */
+.badge-loader { display: none; position: absolute; inset: 0; pointer-events: none; transition: opacity 0.5s ease; }
+.badge-stage { --bl-top: 30%; --bl-h: 60%; }
+@media (min-width: 960px) { body.home .badge-stage { --bl-top: 36%; --bl-h: 48%; } }
+html.badge-loading .badge-loader { display: block; }
+html.badge-loading .badge-static, html.badge-loading .badge-hint { opacity: 0; }
+html.badge-ready .badge-loader { opacity: 0; }
+html.badge-ready .badge-hint { opacity: 1; transition: opacity 0.5s ease 0.3s; }
+.bl-strap { position: absolute; left: 50%; top: 0; width: 14px; margin-left: -7px; height: calc(var(--bl-top) - 2.2%); background: #353b58; border-radius: 0 0 3px 3px; transform-origin: top; animation: bl-drop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.bl-swing { position: absolute; left: 50%; top: calc(var(--bl-top) - 2.6%); height: calc(var(--bl-h) + 2.6%); transform-origin: 50% -40%; animation: bl-in 0.6s ease-out 0.35s both, bl-sway 3.2s ease-in-out 0.95s infinite; }
+.bl-clip { position: absolute; left: 50%; top: 0; width: 34px; height: 16px; margin-left: -17px; border-radius: 4px; background: #c2c7d2; }
+.bl-card { position: absolute; top: 2.6%; left: 0; height: calc(100% - 2.6%); aspect-ratio: 0.632; transform: translateX(-50%); border-radius: 14px; background: #f4f4f1; border: 1px solid #dcdfe6; box-shadow: 18px 26px 44px -24px rgba(15, 23, 42, 0.4); overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+.bl-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%); transform: translateX(-100%); animation: bl-shimmer 1.6s ease-in-out infinite; }
+.bl-photo { width: 84%; height: 44%; margin-top: 8%; border-radius: 12px; background: #e2e5ed; }
+.bl-line { width: 72%; height: 5.5%; margin-top: 8%; border-radius: 6px; background: #e2e5ed; }
+.bl-line.bl-short { width: 44%; margin-top: 3.5%; background: #d5d9e6; }
+.bl-line.bl-rows { height: 3%; margin-top: 7%; width: 68%; }
+.bl-line.bl-rows.bl-short { margin-top: 3%; width: 58%; background: #e2e5ed; }
+@keyframes bl-drop { from { transform: scaleY(0); } }
+@keyframes bl-in { from { opacity: 0; transform: translateY(-24px); } }
+@keyframes bl-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes bl-shimmer { to { transform: translateX(100%); } }
+.badge-overlay { opacity: 0; transition: opacity 0.6s ease; }
+html.badge-ready .badge-overlay { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .bl-strap, .bl-swing, .bl-card::after { animation: none; } }

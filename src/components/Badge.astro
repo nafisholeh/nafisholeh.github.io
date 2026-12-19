@@ -25,8 +25,30 @@ const data = {
   ribbon: 'NAFISHOLEH  ·  SOFTWARE ENGINEER  ·  ',
 };
 ---
+<script is:inline>
+  // Decide before first paint: 3D coming (show the loader) or not (show the still card).
+  (function () {
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var gl = false;
+    try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { gl = false; }
+    if (!calm && gl) { document.documentElement.classList.add('badge-loading'); }
+  })();
+</script>
 <div class="badge-wrap">
   <div class="badge-stage" id="badge" data-badge={JSON.stringify(data)}>
+    <div class="badge-loader" aria-hidden="true">
+      <span class="bl-strap"></span>
+      <span class="bl-swing">
+        <span class="bl-clip"></span>
+        <span class="bl-card">
+          <span class="bl-photo"></span>
+          <span class="bl-line"></span>
+          <span class="bl-line bl-short"></span>
+          <span class="bl-line bl-rows"></span>
+          <span class="bl-line bl-rows bl-short"></span>
+        </span>
+      </span>
+    </div>
     <div class="badge-static" aria-hidden="true">
       <span class="badge-strap"></span>
       <div class="badge-card">
@@ -41,20 +63,17 @@ const data = {
 
 <script>
   const host = document.getElementById('badge');
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let gl = false;
-  try {
-    gl = !!document.createElement('canvas').getContext('webgl2');
-  } catch {
-    gl = false;
-  }
-  if (host && !calm && gl) {
-    // Load the 3D only after the page is usable.
+  const root = document.documentElement;
+  if (host && root.classList.contains('badge-loading')) {
+    // Load the 3D only after the page is usable; cross-fade from the loader once it has drawn.
     const start = () =>
       import('../scripts/badge')
         .then(({ mountBadge }) => mountBadge(host, JSON.parse(host.dataset.badge ?? '{}')))
-        .then(() => host.classList.add('is-3d'))
-        .catch(() => undefined);
+        .then(() => {
+          host.classList.add('is-3d');
+          requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('badge-ready')));
+        })
+        .catch(() => root.classList.remove('badge-loading'));
     if ('requestIdleCallback' in window) {
       requestIdleCallback(start, { timeout: 1500 });
     } else {
