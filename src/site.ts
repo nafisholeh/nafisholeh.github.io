@@ -2,14 +2,14 @@
 export const site = {
   name: 'Nafis',
   fullName: 'Rachmad Nafisholeh',
-  role: 'Software engineer · full-stack TypeScript',
+  role: 'Software engineer',
   headline: 'Software engineer who ships the fix and the proof.',
   intro:
-    'Full-stack TypeScript on a large multi-tenant B2B platform. I care about performance, safe data changes, and AI tools that verify work like a person does.',
+    'I build web software for a large business platform used by many companies, from the screens people use to the servers behind them. I care about fast pages, safe changes to live data, and AI tools that test my work the way a person would.',
   links: {
     github: 'https://github.com/nafisholeh',
-    linkedin: '', // add your LinkedIn URL to show the link
-    cv: '', // put cv.pdf in public/ and set '/cv.pdf' to show the button
+    linkedin: 'https://www.linkedin.com/in/rachmad-nafisholeh/',
+    cv: '/cv.pdf',
   },
   // A metric shows only when the case study it comes from is published.
   metrics: [

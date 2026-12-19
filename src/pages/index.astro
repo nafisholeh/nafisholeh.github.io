@@ -17,7 +17,7 @@ const metrics = site.metrics.filter((m) => published.has(m.source));
       {metrics.length > 0 && (
         <div class="metrics">
           {metrics.map((m) => (
-            <div class={`metric ${m.tone}`}><b>{m.value}</b><span>{m.label}</span></div>
+            <a class={`metric ${m.tone}`} href={`/work/${m.source}/`}><b>{m.value}</b><span>{m.label}</span><span class="more">Read the case study →</span></a>
           ))}
         </div>
       )}

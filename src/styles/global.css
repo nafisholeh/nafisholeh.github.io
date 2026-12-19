@@ -42,7 +42,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.01em; }
 .hero p { margin: 0; font-size: clamp(16px, 1.6vw, 18px); color: var(--ink-soft); max-width: 560px; }
 .metrics { flex: 1 1 300px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.metric { border-radius: 14px; padding: 16px 18px; }
+.metric { border-radius: 14px; padding: 16px 18px; display: block; border: 1px solid transparent; transition: border-color 0.2s; }
+.metric:hover { text-decoration: none; border-color: currentColor; }
+.metric .more { font-weight: 600; margin-top: 8px; }
 .metric b { display: block; font-family: var(--display); font-size: clamp(24px, 3vw, 30px); font-weight: 600; line-height: 1.2; }
 .metric span { font-size: 13px; line-height: 1.4; display: block; margin-top: 4px; }
 .metric.warm { background: var(--warm-bg); } .metric.warm b { color: var(--warm-ink); } .metric.warm span { color: var(--warm-label); }
@@ -76,5 +78,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
   .focus-read .prose > .is-active, .focus-read .prose > ul > .is-active { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .metric { transition: none; }
   .focus-read .prose > p, .focus-read .prose > ul > li { transition: none; }
 }
