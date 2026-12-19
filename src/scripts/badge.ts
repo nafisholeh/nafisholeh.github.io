@@ -283,7 +283,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   // a canvas that scrolls with the page instead of re-rendering on every scroll.
   const lite = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 960;
   const renderer = new THREE.WebGLRenderer({ antialias: !lite || window.devicePixelRatio < 2, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.5 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -605,11 +605,12 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     plane.constant = -(pts[RING].z - grabOffset.z);
     if (ray.ray.intersectPlane(plane, tmp)) {
       grabTarget.copy(tmp).add(grabOffset);
-      // Anywhere on screen, but keep the whole card visible.
-      const top = camera.position.z * Math.tan(THREE.MathUtils.degToRad(15));
-      const half = top * camera.aspect;
-      grabTarget.x = THREE.MathUtils.clamp(grabTarget.x, -half + W / 2, half - W / 2);
-      grabTarget.y = THREE.MathUtils.clamp(grabTarget.y, -top + CARD_LEN, top - 0.1);
+      // No screen bounds: the card follows the pointer anywhere, even past the edge of the window.
+      // A loose sanity limit only keeps the physics stable if the pointer flies far away.
+      tmp.subVectors(grabTarget, anchor);
+      if (tmp.length() > 14) {
+        grabTarget.copy(anchor).addScaledVector(tmp.normalize(), 14);
+      }
     }
     twistVel = THREE.MathUtils.clamp(twistVel + (ev.clientX - lastX) * 0.01, -4, 4);
     lastX = ev.clientX;
@@ -704,13 +705,16 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
       return;
     }
     lastWidth = width;
-    const height = window.innerHeight;
+    // Phones: the canvas reaches well below the first screen, so the card can be pulled down
+    // past the hero without being clipped by the canvas edge.
+    const reach = lite ? 1.7 : 1;
+    const height = Math.round(window.innerHeight * reach);
     renderer.setSize(width, height, false);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     camera.aspect = width / Math.max(height, 1);
     wide = width >= 960;
-    camera.position.set(0, 0, wide ? 5.3 : 6.4);
+    camera.position.set(0, 0, (wide ? 5.3 : 6.4) * reach);
     camera.updateProjectionMatrix();
     const top = camera.position.z * Math.tan(THREE.MathUtils.degToRad(15));
     worldPerPx = (2 * top) / height;
