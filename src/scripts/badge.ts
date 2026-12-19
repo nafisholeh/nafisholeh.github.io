@@ -170,8 +170,8 @@ function drawFront(d: BadgeData, photo?: HTMLImageElement) {
       ctx.fillStyle = SLATE;
       ctx.font = '700 44px Inter, sans-serif';
       ctx.fillText(f.label, 104, y);
-      ctx.font = '400 44px Inter, sans-serif';
-      ctx.fillText(`: ${f.value}`, 330, y);
+      fitFont(ctx, `: ${f.value}`, '400', 44, 'Inter, sans-serif', TEX_W - 70 - 400);
+      ctx.fillText(`: ${f.value}`, 400, y);
     });
 
     barcode(ctx, full, 296, 1366, 432, 96);
