@@ -16,7 +16,7 @@ export interface BadgeData {
 
 const W = 0.86;
 const H = 1.36;
-const ROPE_LEN = 0.82;
+const ROPE_LEN = 1.4;
 const SEGMENTS = 12;
 const SEG = ROPE_LEN / SEGMENTS;
 const GRAVITY_Y = -9.8;
@@ -359,6 +359,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   hook.traverse((o) => {
     o.castShadow = true;
   });
+  hook.visible = false;
   scene.add(hook);
 
   // Strap: a flat ribbon rebuilt along the rope each frame.
@@ -642,7 +643,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     const stage = host.getBoundingClientRect();
     const hookPx = wide ? stage.left + stage.width / 2 : width / 2;
     anchor.x = (hookPx - width / 2) * worldPerPx;
-    hookBaseY = wide ? top - 0.16 : top - (stage.top + window.scrollY + 24) * worldPerPx;
+    // The strap comes from above the top edge, as if hanging from something out of view.
+    hookBaseY = top + 0.42;
     placeHook();
     wake();
   };

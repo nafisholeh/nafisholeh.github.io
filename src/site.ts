@@ -3,7 +3,7 @@ export const site = {
   name: 'Nafis',
   fullName: 'Rachmad Nafisholeh',
   role: 'Software engineer',
-  headline: 'I build with AI, and I make it prove its work.',
+  headline: 'Engineering at AI speed, with proof at every step.',
   intro:
     'Eight years building web and mobile products people rely on: a crypto wallet, a CRM for about 200,000 real estate agents, an app with more than 50,000 downloads, and today a sales platform for car brands. I work AI-first: AI helps me plan and write code, and an AI tester I built checks my changes in the real app before they ship.',
   // Badge photo: put the file in public/ and set e.g. '/badge-photo.jpg'. Empty shows the monogram.
