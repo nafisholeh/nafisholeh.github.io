@@ -33,7 +33,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .brand { font-family: var(--display); font-weight: 600; font-size: 20px; color: var(--ink); }
 .brand span { color: var(--accent); }
 .nav-links { display: flex; gap: 24px; align-items: center; font-size: 15px; white-space: nowrap; }
-@media (max-width: 720px) { .nav-links { gap: 16px; } .nav-links .nav-secondary { display: none; } }
+/* One set of contact links per layout: top bar on tablet and desktop, hero buttons on phones. */
+@media (max-width: 720px) { .nav-links { gap: 16px; } .nav-links .nav-secondary, .nav-links .btn { display: none; } }
+@media (min-width: 721px) { .hero-actions { display: none !important; } }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 500; }
 .btn:hover { background: var(--accent-dark); color: #fff; text-decoration: none; }
 
