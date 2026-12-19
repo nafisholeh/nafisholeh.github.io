@@ -106,8 +106,19 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .badge-card span { color: #2f3a8f; font-size: 14px; font-weight: 600; }
 .badge-hint { margin: 0; font-size: 13px; color: var(--ink-soft); }
 @media (max-width: 720px) {
-  .hero { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+  .hero { flex-direction: column-reverse; align-items: stretch; gap: 36px; padding-bottom: 8px; }
   .badge-stage { height: 480px; border-radius: 22px; }
+  .hero-role { margin-bottom: 12px; font-size: 14px; }
+  .hero h1 { margin-bottom: 18px; line-height: 1.12; }
+  .hero p { line-height: 1.7; }
+  .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
+  .hero-actions .btn { justify-content: center; }
+  .hero-actions .btn:first-child { grid-column: 1 / -1; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 40px; }
+  .metric { padding: 14px; }
+  .metric span { font-size: 12.5px; }
+  .metric .more { font-size: 12px; margin-top: 10px; }
+  .section-label { margin-top: 48px; }
 }
 
 /* Case study visual */
