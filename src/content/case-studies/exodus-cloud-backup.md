@@ -3,6 +3,7 @@ title: "Wallet recovery without a paper backup phrase"
 period: 2023-01
 org: Exodus
 tags: [Security, react-native, node, mobile, encryption]
+visual: {"type": "flow", "title": "Restoring a wallet without the paper phrase", "steps": ["Wallet encrypted on the phone", "Stored in the user's own cloud", "Confirmed by email or SMS", "Time delay before restore", "Wallet restored"]}
 impact: 7
 summary: "People who lose their 12-word recovery phrase lose their crypto for good. I researched and built an encrypted cloud backup on the phone and the server, so users could restore a wallet without the paper phrase."
 ---

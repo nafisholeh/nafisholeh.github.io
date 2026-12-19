@@ -3,6 +3,7 @@ title: "Making code review cheap for a fast-moving startup"
 period: 2024-09
 org: AskNeedle
 tags: [Process, ci, code-review, initiative]
+visual: {"type": "flow", "title": "Checks moved into the pipeline", "steps": ["Pull request", "Screen recording", "Coverage must not drop", "Preview environment", "Merge"]}
 impact: 3
 summary: "At an AI e-commerce startup that shipped fast, in my first weeks I wrote a workflow proposal that put the checks into the pipeline instead of into reviewers' heads."
 ---

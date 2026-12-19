@@ -3,6 +3,7 @@ title: "One switch to turn off every animation in a large mobile app"
 period: 2022-07
 org: Exodus
 tags: [Accessibility, react-native, open-source, architecture]
+visual: {"type": "stat", "value": "6 → 1", "label": "separate animation sources, now controlled by one switch"}
 impact: 5
 summary: "Nobody had tried to turn off every animation in the wallet app, because they came from six different sources. I mapped them all and added an off switch to the shared animation library, in public open-source code."
 ---
