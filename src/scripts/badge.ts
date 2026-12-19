@@ -319,10 +319,9 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   sc.near = 1;
   sc.far = 10;
   scene.add(key, key.target);
-  // Wall close behind the badge: the shadow stays tight to the strap and drifts little with perspective.
-  // No depth write, so a card flipping edge-on is never hidden behind it.
+  // No depth write, so a card flipping edge-on is never hidden behind the wall.
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16, depthWrite: false }));
-  wall.position.z = -0.2;
+  wall.position.z = -0.45;
   wall.receiveShadow = true;
   scene.add(wall);
 
