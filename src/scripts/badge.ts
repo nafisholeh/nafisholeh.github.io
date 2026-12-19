@@ -8,7 +8,8 @@ export interface BadgeData {
   role: string;
   monogram: string;
   fields: { label: string; value: string }[];
-  metrics: { value: string; label: string }[];
+  qr: string[];
+  qrLabel: string;
   site: string;
   ribbon: string;
   photo?: string;
@@ -186,24 +187,40 @@ function drawBack(d: BadgeData) {
     slot(ctx);
     ctx.textAlign = 'center';
     ctx.fillStyle = SLATE;
-    ctx.font = '700 70px "Space Grotesk", sans-serif';
-    ctx.fillText('Results', TEX_W / 2, 200);
-    d.metrics.forEach((m, i) => {
-      const y = 260 + i * 330;
-      ctx.strokeStyle = '#d5d8e0';
-      ctx.lineWidth = 4;
-      rr(ctx, 90, y, TEX_W - 180, 290, 28);
-      ctx.stroke();
-      ctx.fillStyle = SLATE;
-      ctx.font = '700 100px "Space Grotesk", sans-serif';
-      ctx.fillText(m.value, TEX_W / 2, y + 140);
-      ctx.fillStyle = '#6b7186';
-      ctx.font = '500 42px Inter, sans-serif';
-      ctx.fillText(m.label, TEX_W / 2, y + 215);
-    });
+    ctx.font = '700 68px "Space Grotesk", sans-serif';
+    ctx.fillText('Scan to connect', TEX_W / 2, 210);
     ctx.fillStyle = '#6b7186';
-    ctx.font = '500 38px Inter, sans-serif';
-    ctx.fillText(d.site, TEX_W / 2, 1300);
+    ctx.font = '500 40px Inter, sans-serif';
+    ctx.fillText('Point your phone camera here', TEX_W / 2, 275);
+
+    // QR code with a white quiet zone, dark slate modules.
+    const n = d.qr.length;
+    const size = 660;
+    const cell = Math.floor(size / (n + 8));
+    const qs = cell * (n + 8);
+    const qx = (TEX_W - qs) / 2;
+    const qy = 340;
+    ctx.fillStyle = '#ffffff';
+    rr(ctx, qx, qy, qs, qs, 28);
+    ctx.fill();
+    ctx.strokeStyle = '#d5d8e0';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = '#1d2133';
+    d.qr.forEach((row, r) => {
+      for (let c = 0; c < n; c++) {
+        if (row[c] === '1') {
+          ctx.fillRect(qx + (c + 4) * cell, qy + (r + 4) * cell, cell, cell);
+        }
+      }
+    });
+
+    ctx.fillStyle = SLATE;
+    ctx.font = '600 40px Inter, sans-serif';
+    ctx.fillText('LinkedIn', TEX_W / 2, qy + qs + 80);
+    ctx.fillStyle = '#6b7186';
+    ctx.font = '500 34px Inter, sans-serif';
+    ctx.fillText(d.qrLabel, TEX_W / 2, qy + qs + 132);
     cornerWave(ctx);
   });
 }

@@ -1,5 +1,13 @@
 ---
+import qrcode from 'qrcode-generator';
 import { site } from '../site';
+
+// QR on the back of the badge, built at build time: no runtime dependency.
+const qr = qrcode(0, 'M');
+qr.addData(site.links.linkedin);
+qr.make();
+const n = qr.getModuleCount();
+const qrRows = Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => (qr.isDark(r, c) ? '1' : '0')).join(''));
 
 const data = {
   name: ['Rachmad', 'Nafisholeh'],
@@ -11,7 +19,8 @@ const data = {
     { label: 'AI tools', value: 'Claude · MCP · Playwright' },
   ],
   photo: site.photo,
-  metrics: site.badgeMetrics,
+  qr: qrRows,
+  qrLabel: 'linkedin.com/in/rachmad-nafisholeh',
   site: 'nafisholeh.github.io',
   ribbon: 'NAFISHOLEH  ·  SOFTWARE ENGINEER  ·  ',
 };

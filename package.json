@@ -16,6 +16,7 @@
     "vite": "^7"
   },
   "devDependencies": {
-    "@types/three": "^0.187.0"
+    "@types/three": "^0.187.0",
+    "qrcode-generator": "^2.0.4"
   }
 }
