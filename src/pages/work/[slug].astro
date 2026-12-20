@@ -27,35 +27,3 @@ const tag = entry.data.tags[0] ?? 'Engineering';
   </article>
 </Base>
 
-<script>
-  // Phone reading aid: the paragraph in the middle of the screen is fully dark, the rest fade.
-  const phone = window.matchMedia('(max-width: 720px)');
-  const blocks = document.querySelectorAll<HTMLElement>('.prose > p, .prose > ul > li');
-  let observer: IntersectionObserver | undefined;
-
-  function start() {
-    document.documentElement.classList.add('focus-read');
-    observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            blocks.forEach((b) => b.classList.toggle('is-active', b === e.target));
-          }
-        }
-      },
-      { rootMargin: '-40% 0px -50% 0px' },
-    );
-    blocks.forEach((b) => observer?.observe(b));
-    blocks[0]?.classList.add('is-active');
-  }
-
-  function stop() {
-    observer?.disconnect();
-    document.documentElement.classList.remove('focus-read');
-  }
-
-  if (phone.matches) {
-    start();
-  }
-  phone.addEventListener('change', (e) => (e.matches ? start() : stop()));
-</script>

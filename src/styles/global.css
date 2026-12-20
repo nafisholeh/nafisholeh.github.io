@@ -84,14 +84,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .prose ul { padding-left: 22px; }
 .prose strong { font-weight: 600; }
 
-/* Phone: one paragraph in focus, the rest faded so the eye knows more is coming. */
-@media (max-width: 720px) {
-  .focus-read .prose > p, .focus-read .prose > ul > li { opacity: 0.4; transition: opacity 0.35s ease; }
-  .focus-read .prose > .is-active, .focus-read .prose > ul > .is-active { opacity: 1; }
-}
 @media (prefers-reduced-motion: reduce) {
   .metric { transition: none; }
-  .focus-read .prose > p, .focus-read .prose > ul > li { transition: none; }
 }
 
 /* Badge hero: a soft studio wall the badge hangs on */
