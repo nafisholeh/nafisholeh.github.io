@@ -198,3 +198,8 @@ html.badge-ready .badge-overlay { opacity: 1; }
 .more-cases > .cards { padding-bottom: 0; }
 .foot-note { flex-basis: 100%; font-size: 12.5px; }
 @media (prefers-reduced-motion: reduce) { .more-cases > summary::after { transition: none; } }
+
+/* Code in case studies: a printed listing on the notebook page. */
+.prose pre { margin: 0 0 22px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) !important; font-size: 13px; line-height: 1.6; overflow-x: auto; }
+.prose pre code { font-family: var(--mono); }
+.prose :not(pre) > code { font-family: var(--mono); font-size: 0.82em; padding: 1px 5px; border-radius: 5px; background: var(--warm-bg); }
