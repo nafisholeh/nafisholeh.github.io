@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Badge from '../components/Badge.astro';
 import Card from '../components/Card.astro';
+import NoteRow from '../components/NoteRow.astro';
+import { getNotes } from '../notes';
 import { site } from '../site';
 
 // Highest impact first; recruiters care about outcome, not date.
@@ -17,6 +19,7 @@ if (featured.length === 0) {
   featured = work.slice(0, 4);
 }
 const more = work.filter((w) => !featured.includes(w));
+const notes = await getNotes();
 ---
 <Base title={`${site.fullName} · Software engineer`} description={site.intro} home>
   <Badge />
@@ -58,6 +61,14 @@ const more = work.filter((w) => !featured.includes(w));
           </details>
         )}
       </>
+    )}
+
+    {notes.length > 0 && (
+      <section class="home-notes">
+        <h2 class="section-label" id="notes">Notes: how I think</h2>
+        <ul class="note-list">{notes.slice(0, 3).map((n) => <NoteRow n={n} />)}</ul>
+        <p><a class="btn btn-ghost" href="/notes/">Read all {notes.length} notes</a></p>
+      </section>
     )}
 
     <footer class="foot">

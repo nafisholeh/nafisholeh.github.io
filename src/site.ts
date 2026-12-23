@@ -14,6 +14,7 @@ export const site = {
   ],
   // Case studies shown first on the home page, in this order. The rest sit behind "Show all".
   featured: ['kw-map-demo', 'exodus-cloud-backup', 'muslimnesia-rebuild'],
+  notesIntro: 'Short pieces on judgement: what I check, what I refuse to trust, and what changed my mind. Each one comes from real work.',
   // PostHog project key (public by design, safe to commit). Empty = no analytics.
   analytics: { key: 'phc_quhYW6wUG3688o32CQzuPPvkEHGFQeVbRLsdM90ZmvD', apiHost: 'https://us.i.posthog.com', domain: 'nafisholeh.github.io' },
   links: {

@@ -1,0 +1,11 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { readingTime } from '../notes';
+
+const { n } = Astro.props as { n: CollectionEntry<'notes'> };
+---
+<li class="note-row">
+  <h3><a class="stretch" href={`/notes/${n.id}/`}>{n.data.title}</a></h3>
+  <p>{n.data.summary}</p>
+  <span class="note-meta">{n.data.draft && 'Draft · '}{n.data.date.slice(0, 4)} · {readingTime(n)}</span>
+</li>

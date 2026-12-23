@@ -63,6 +63,8 @@ export function trackClicks() {
         const card = a.closest('.card')!;
         const list = [...document.querySelectorAll('.card')];
         track('case_open', { case: caseId, featured: !card.closest('.more-cases'), position: list.indexOf(card) + 1 });
+      } else if (href.includes('/notes/')) {
+        track('note_open', { note: href.match(/\/notes\/([^/]+)\/?/)?.[1] ?? 'all', place });
       } else if (a.classList.contains('org')) {
         track('company_click', { company: a.textContent ?? '' });
       }

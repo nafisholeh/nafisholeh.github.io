@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteRow from '../../components/NoteRow.astro';
+import { byTopic, getNotes } from '../../notes';
+import { site } from '../../site';
+
+const groups = byTopic(await getNotes());
+---
+<Base title={`Notes · ${site.fullName}`} description={site.notesIntro} reader>
+  <main class="article notes">
+    <p class="kicker">Notes</p>
+    <h1>How I think about building software</h1>
+    <p class="standfirst">{site.notesIntro}</p>
+    {groups.map(([topic, notes]) => (
+      <section>
+        <h2 class="section-label">{topic}</h2>
+        <ul class="note-list">{notes.map((n) => <NoteRow n={n} />)}</ul>
+      </section>
+    ))}
+  </main>
+</Base>

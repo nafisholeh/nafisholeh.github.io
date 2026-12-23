@@ -203,3 +203,21 @@ html.badge-ready .badge-overlay { opacity: 1; }
 .prose pre { margin: 0 0 22px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) !important; font-size: 13px; line-height: 1.6; overflow-x: auto; }
 .prose pre code { font-family: var(--mono); }
 .prose :not(pre) > code { font-family: var(--mono); font-size: 0.82em; padding: 1px 5px; border-radius: 5px; background: var(--warm-bg); }
+
+/* Notes: rows on paper, one line of meta. No cards, so a list of ideas does not look like the work grid. */
+.standfirst { font-family: var(--serif); font-size: clamp(18px, 2vw, 21px); line-height: 1.55; color: var(--ink-soft); margin: -12px 0 32px; }
+.note-list { list-style: none; margin: 0; padding: 0; }
+.note-row { position: relative; padding: 20px 0; border-top: 1px solid var(--line); }
+.note-row:last-child { border-bottom: 1px solid var(--line); }
+.note-row h3 { margin: 0; font-family: var(--display); font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; }
+.note-row .stretch { color: var(--ink); }
+.note-row .stretch::after { content: ''; position: absolute; inset: 0; }
+.note-row:hover .stretch, .note-row:focus-within .stretch { color: var(--accent); text-decoration: none; }
+.note-row p { margin: 6px 0 8px; font-size: 15.5px; color: var(--ink-soft); }
+.note-meta { font-family: var(--mono); font-size: 11px; color: var(--accent-2); }
+.home-notes { padding-bottom: 72px; }
+.home-notes .btn { margin-top: 20px; }
+.note-from { margin: 48px 0 32px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.note-from h2 { margin: 0 0 8px; font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.note-from ul { margin: 0; padding-left: 18px; }
+.note-from li { margin: 4px 0; }
