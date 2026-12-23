@@ -56,6 +56,7 @@ const hasNotes = (await getNotes()).length > 0;
         <div class="nav-links">
           <a href="/#work">Case studies</a>
           {hasNotes && <a href="/notes/">Notes</a>}
+          <a href="/career/">Career</a>
           <a class="nav-secondary" href={site.links.github}>GitHub</a>
           {site.links.linkedin && <a class="nav-secondary" href={site.links.linkedin}>LinkedIn</a>}
           {site.links.cv && <a class="btn" href={site.links.cv}>Download CV</a>}

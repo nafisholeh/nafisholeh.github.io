@@ -30,7 +30,21 @@ export const site = {
     AskNeedle: 'https://www.askneedle.com/',
     Muslimnesia: '', // site is offline
     Freelance: '',
+    'This website': '',
   } as Record<string, string>,
+  // Career page, newest first. Same facts as the CV. `org` links a role to its case studies.
+  career: [
+    { org: 'Appvantage', role: 'Full Stack Engineer', period: 'Oct 2024 – now', place: 'Singapore, remote', line: 'A sales platform and a CRM for car brands and their dealers. I also build the AI tooling my team tests with.' },
+    { org: 'AskNeedle', role: 'Full Stack Engineer', period: 'Jul – Oct 2024', place: 'Singapore, remote', line: 'AI-made ads and email campaigns for more than 150 online shops.' },
+    { org: 'Exodus', role: 'Full Stack Engineer', period: 'Mar 2022 – Oct 2023', place: 'United States, remote', line: 'A crypto wallet for more than 150 currencies, on phone, desktop and browser.' },
+    { org: 'Keller Williams', role: 'Frontend Lead', period: 'Dec 2018 – Mar 2022', place: 'United States, remote', line: 'The CRM that about 200,000 real estate agents work in. I led seven frontend engineers.' },
+    { org: 'Muslimnesia', role: 'Frontend Engineer', period: 'Sep 2018 – Feb 2019', place: 'Indonesia, remote', line: 'A lifestyle app with prayer times, a mosque map and a marketplace.' },
+    { org: 'IdCosCi Labs', role: 'Android Developer', period: 'Aug 2016 – Aug 2018', place: 'Surabaya, Indonesia', line: 'Field apps for a gas producer and for government surveyors, and a medical-records app for cancer specialists.' },
+  ],
+  education: [
+    { name: 'Pusan National University, South Korea', period: '2014 – 2016', line: 'Big Data. Research assistant in a networked systems lab.', url: '' },
+    { name: 'Sepuluh Nopember Institute of Technology, Indonesia', period: '2009 – 2013', line: 'Computer Science. Second place in a national wireless innovation contest and in a regional game contest.', url: '' },
+  ],
   // A metric shows only when the case study it comes from is published.
   metrics: [
   ],

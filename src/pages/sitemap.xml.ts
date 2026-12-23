@@ -5,6 +5,7 @@ export const GET: APIRoute = async ({ site }) => {
   const notes = await getCollection('notes');
   const paths = [
     '/',
+    '/career/',
     ...(notes.length ? ['/notes/'] : []),
     ...(await getCollection('work')).map((w) => `/work/${w.id}/`),
     ...notes.map((n) => `/notes/${n.id}/`),

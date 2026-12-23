@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+
+const work = (await getCollection('work')).sort((a, b) => b.data.impact - a.data.impact || b.data.period.localeCompare(a.data.period));
+// Work outside the roles above: freelance and personal projects.
+const elsewhere = work.filter((w) => !site.career.some((r) => r.org === w.data.org));
+const intro = `Every role since ${site.career.at(-1)!.period.match(/\d{4}/)![0]}, with the stories behind it.`;
+---
+<Base title={`Career · ${site.fullName}`} description={intro} reader>
+  <main class="article career">
+    <p class="kicker">Career</p>
+    <h1>What I did, and where</h1>
+    <p class="standfirst">{intro}</p>
+    {site.career.map((r) => {
+      const stories = work.filter((w) => w.data.org === r.org);
+
+      return (
+        <section class="role">
+          <p class="note-meta">{r.period} · {r.place}</p>
+          <h2>{r.role}, {site.orgs[r.org] ? <a href={site.orgs[r.org]}>{r.org}</a> : r.org}</h2>
+          <p>{r.line}</p>
+          {stories.length > 0 && <ul>{stories.slice(0, 5).map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}</ul>}
+          {stories.length > 5 && (
+            <details class="role-more">
+              <summary>{stories.length - 5} more</summary>
+              <ul>{stories.slice(5).map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}</ul>
+            </details>
+          )}
+        </section>
+      );
+    })}
+    {elsewhere.length > 0 && (
+      <section class="role">
+        <h2>Freelance and personal projects</h2>
+        <ul>{elsewhere.map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}</ul>
+      </section>
+    )}
+    <section class="role">
+      <h2>Education</h2>
+      {site.education.map((e) => (
+        <>
+          <p class="note-meta">{e.period}</p>
+          <p><strong>{e.name}.</strong> {e.line} {e.url && <a href={e.url}>Read the paper</a>}</p>
+        </>
+      ))}
+    </section>
+    <p>{site.links.cv && <a class="btn" href={site.links.cv}>Download CV</a>}</p>
+  </main>
+</Base>
