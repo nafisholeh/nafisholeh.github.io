@@ -26,6 +26,9 @@ const SEGMENTS = 20;
 const SEG = ROPE_LEN / SEGMENTS;
 // Gravity scaled with the longer strap so the swing keeps the timing of the original 0.92 strap.
 const GRAVITY_Y = (-9.8 * ROPE_LEN) / 0.92;
+// Physics runs on its own clock, not once per drawn frame: otherwise the badge needs 5.7 s to come to rest
+// on a 60 Hz screen and 3.2 s on a 120 Hz one.
+const STEP = 1 / 240;
 const TEX_W = 1024;
 const TEX_H = Math.round((TEX_W * H) / W);
 const INK = '#1f2320';
@@ -757,16 +760,18 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   let raf = 0;
   let idle = 0;
   let last = performance.now();
+  let owed = 0; // seconds of physics not yet played
   const before = new THREE.Vector3();
   function frame() {
     raf = 0;
     // Own clock: a rAF timestamp can predate the last wake() and give a negative step.
     const now = performance.now();
-    const dt = THREE.MathUtils.clamp((now - last) / 1000, 1 / 240, 1 / 30);
+    owed = Math.min(owed + (now - last) / 1000, 1 / 20); // after a stall, drop time instead of rushing to catch up
     last = now;
     before.copy(pts[RING]);
-    step(dt / 2);
-    step(dt / 2);
+    for (; owed >= STEP; owed -= STEP) {
+      step(STEP);
+    }
     place();
     renderer.render(scene, camera);
     const moving = grabbed || before.distanceTo(pts[RING]) > 1e-5 || Math.abs(twistVel) > 1e-3 || segLen - SEG > 1e-4;
