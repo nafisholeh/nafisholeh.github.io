@@ -230,3 +230,9 @@ html.badge-ready .badge-overlay { opacity: 1; }
 .role ul { margin: 0; padding-left: 18px; }
 .role li { margin: 6px 0; line-height: 1.45; }
 .role-more summary { cursor: pointer; margin: 8px 0; color: var(--accent); font-weight: 500; min-height: 32px; }
+
+/* Tables in articles: ruled like a notebook page; wide ones scroll sideways on phones. */
+.prose table { display: block; overflow-x: auto; margin: 6px 0 26px; border-collapse: collapse; font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+.prose th { padding: 8px 18px 8px 0; border-bottom: 1.5px solid var(--ink-soft); text-align: left; font-weight: 600; white-space: nowrap; }
+.prose td { padding: 9px 18px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 84px; }
+.prose ol { padding-left: 24px; }

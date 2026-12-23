@@ -5,6 +5,7 @@ import { byTopic, getNotes } from '../../notes';
 import { site } from '../../site';
 
 const groups = byTopic(await getNotes());
+const FIRST = 5; // notes shown per topic before "more"
 ---
 <Base title={`Notes · ${site.fullName}`} description={site.notesIntro} reader>
   <main class="article notes">
@@ -14,7 +15,13 @@ const groups = byTopic(await getNotes());
     {groups.map(([topic, notes]) => (
       <section>
         <h2 class="section-label">{topic}</h2>
-        <ul class="note-list">{notes.map((n) => <NoteRow n={n} />)}</ul>
+        <ul class="note-list">{notes.slice(0, FIRST).map((n) => <NoteRow n={n} />)}</ul>
+        {notes.length > FIRST && (
+          <details class="role-more">
+            <summary>{notes.length - FIRST} more</summary>
+            <ul class="note-list">{notes.slice(FIRST).map((n) => <NoteRow n={n} />)}</ul>
+          </details>
+        )}
       </section>
     ))}
   </main>

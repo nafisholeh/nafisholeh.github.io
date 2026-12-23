@@ -8,10 +8,6 @@ export const site = {
     'Eight years building web and mobile products people rely on: a crypto wallet, a CRM for about 200,000 real estate agents, an app with more than 50,000 downloads, and today a sales platform for car brands. I work AI-first: AI helps me plan and write code, and an AI tester I built checks my changes in the real app before they ship.',
   // Badge photo: put the file in public/ and set e.g. '/badge-photo.jpg'. Empty shows the monogram.
   photo: '/badge-photo.jpg',
-  badgeLine: '8 years · web, mobile, backend',
-  badgeMetrics: [
-    { value: '50,000+', label: 'app downloads' },
-  ],
   // Case studies shown first on the home page, in this order. The rest sit behind "Show all".
   featured: ['kw-map-demo', 'exodus-cloud-backup', 'muslimnesia-rebuild'],
   notesIntro: 'Short pieces on judgement: what I check, what I refuse to trust, and what changed my mind. Each one comes from real work.',
