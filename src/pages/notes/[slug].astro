@@ -1,5 +1,6 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getWork } from '../../collections';
 import Base from '../../layouts/Base.astro';
 import { getNotes, readingTime } from '../../notes';
 
@@ -9,7 +10,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const sources = (await getCollection('work')).filter((w) => entry.data.from.includes(w.id));
+const sources = (await getWork()).filter((w) => entry.data.from.includes(w.id));
 ---
 <Base title={entry.data.title} description={entry.data.summary} image={`/og/notes/${entry.id}.png`} reader>
   <article class="article">

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getNoteEntries, getWork } from '../../collections';
 import sharp from 'sharp';
 import { illustration } from '../../art';
 import { TOPIC_ART } from '../../notes';
@@ -7,8 +7,8 @@ import { TOPIC_ART } from '../../notes';
 // Share image for LinkedIn and chat apps: the page's illustration on paper. No text, so no font is needed
 // on the build server; the app shows the title next to the picture.
 export async function getStaticPaths() {
-  const work = await getCollection('work');
-  const notes = await getCollection('notes');
+  const work = await getWork();
+  const notes = await getNoteEntries();
 
   return [
     ...work.map((w) => ({ params: { slug: `work/${w.id}` }, props: { art: w.data.art } })),

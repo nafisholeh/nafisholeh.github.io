@@ -1,13 +1,13 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getNoteEntries, getWork } from '../collections';
 
 export const GET: APIRoute = async ({ site }) => {
-  const notes = await getCollection('notes');
+  const notes = await getNoteEntries();
   const paths = [
     '/',
     '/career/',
     ...(notes.length ? ['/notes/'] : []),
-    ...(await getCollection('work')).map((w) => `/work/${w.id}/`),
+    ...(await getWork()).map((w) => `/work/${w.id}/`),
     ...notes.map((n) => `/notes/${n.id}/`),
   ];
   const urls = paths.map((p) => `<url><loc>${new URL(p, site)}</loc></url>`).join('');

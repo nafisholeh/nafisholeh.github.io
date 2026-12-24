@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getWork } from '../collections';
 import Base from '../layouts/Base.astro';
 import Badge from '../components/Badge.astro';
 import Card from '../components/Card.astro';
@@ -8,7 +8,7 @@ import { getNotes } from '../notes';
 import { site } from '../site';
 
 // Highest impact first; recruiters care about outcome, not date.
-const work = (await getCollection('work')).sort(
+const work = (await getWork()).sort(
   (a, b) => b.data.impact - a.data.impact || b.data.period.localeCompare(a.data.period),
 );
 const published = new Set(work.map((w) => w.id));

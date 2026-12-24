@@ -1,9 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
+import { getWork } from '../collections';
 import Base from '../layouts/Base.astro';
 import { site } from '../site';
 
-const work = (await getCollection('work')).sort((a, b) => b.data.impact - a.data.impact || b.data.period.localeCompare(a.data.period));
+const work = (await getWork()).sort((a, b) => b.data.impact - a.data.impact || b.data.period.localeCompare(a.data.period));
 // Work outside the roles above: freelance and personal projects.
 const elsewhere = work.filter((w) => !site.career.some((r) => r.org === w.data.org));
 const intro = `Every role since ${site.career.at(-1)!.period.match(/\d{4}/)![0]}, with the stories behind it.`;

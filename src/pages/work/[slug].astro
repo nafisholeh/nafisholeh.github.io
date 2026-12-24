@@ -1,11 +1,12 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getWork } from '../../collections';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../site';
 import Art from '../../components/Art.astro';
 
 export async function getStaticPaths() {
-  const work = await getCollection('work');
+  const work = await getWork();
 
   return work.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
