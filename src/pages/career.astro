@@ -6,7 +6,8 @@ import { site } from '../site';
 const work = (await getWork()).sort((a, b) => b.data.impact - a.data.impact || b.data.period.localeCompare(a.data.period));
 // Work outside the roles above: freelance and personal projects.
 const elsewhere = work.filter((w) => !site.career.some((r) => r.org === w.data.org));
-const intro = `Every role since ${site.career.at(-1)!.period.match(/\d{4}/)![0]}, with the stories behind it.`;
+const FIRST = 6; // stories shown per role before "more"
+const intro = `Every role since ${site.career.at(-1)!.period.match(/\d{4}/)![0]}, with the stories I can share.`;
 ---
 <Base title={`Career · ${site.fullName}`} description={intro} reader>
   <main class="article career">
@@ -21,11 +22,11 @@ const intro = `Every role since ${site.career.at(-1)!.period.match(/\d{4}/)![0]}
           <p class="note-meta">{r.period} · {r.place}</p>
           <h2>{r.role}, {site.orgs[r.org] ? <a href={site.orgs[r.org]}>{r.org}</a> : r.org}</h2>
           <p>{r.line}</p>
-          {stories.length > 0 && <ul>{stories.slice(0, 5).map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}</ul>}
-          {stories.length > 5 && (
+          {stories.length > 0 && <ul>{stories.slice(0, FIRST).map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}</ul>}
+          {stories.length > FIRST && (
             <details class="role-more">
-              <summary>{stories.length - 5} more</summary>
-              <ul>{stories.slice(5).map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}</ul>
+              <summary>{stories.length - FIRST} more</summary>
+              <ul>{stories.slice(FIRST).map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}</ul>
             </details>
           )}
         </section>

@@ -9,7 +9,7 @@ export const site = {
   // Badge photo: put the file in public/ and set e.g. '/badge-photo.jpg'. Empty shows the monogram.
   photo: '/badge-photo.jpg',
   // Case studies shown first on the home page, in this order. The rest sit behind "Show all".
-  featured: ['kw-map-demo', 'exodus-cloud-backup', 'muslimnesia-rebuild'],
+  featured: ['kw-map-demo', 'exodus-cloud-backup', 'exodus-news-service', 'kw-pubsub-worker', 'muslimnesia-rebuild'],
   notesIntro: 'Short pieces on judgement: what I check, what I refuse to trust, and what changed my mind. Each one comes from real work.',
   // PostHog project key (public by design, safe to commit). Empty = no analytics.
   analytics: { key: 'phc_quhYW6wUG3688o32CQzuPPvkEHGFQeVbRLsdM90ZmvD', apiHost: 'https://us.i.posthog.com', domain: 'nafisholeh.github.io' },
@@ -43,5 +43,9 @@ export const site = {
   ],
   // A metric shows only when the case study it comes from is published.
   metrics: [
+    { value: '30 → 1', label: 'server CPUs, after I traced a sudden spike to an image cache (2022)', source: 'exodus-cpu-incident', tone: 'cool' },
+    { value: '200,000', label: 'personal chart emails a week, built without a single image (2020)', source: 'kw-email-charts', tone: 'cool' },
+    { value: '100,000', label: 'shapes on one map, made smooth in time for a live demo (2020)', source: 'kw-map-demo', tone: 'warm' },
+    { value: '50,000+', label: 'downloads of an app I rebuilt alone in two months (2018)', source: 'muslimnesia-rebuild', tone: 'warm' },
   ],
 };

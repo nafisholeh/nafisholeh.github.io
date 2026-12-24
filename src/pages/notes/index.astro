@@ -12,6 +12,7 @@ const FIRST = 5; // notes shown per topic before "more"
     <p class="kicker">Notes</p>
     <h1>How I think about building software</h1>
     <p class="standfirst">{site.notesIntro}</p>
+    {groups.length === 0 && <p>The first notes are on their way.</p>}
     {groups.map(([topic, notes]) => (
       <section>
         <h2 class="section-label">{topic}</h2>
