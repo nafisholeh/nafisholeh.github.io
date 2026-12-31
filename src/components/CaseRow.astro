@@ -1,0 +1,11 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../site';
+
+const { w, line } = Astro.props as { w: CollectionEntry<'work'>; line?: string };
+---
+<li class="case-row">
+  <a class="stretch" href={`/work/${w.id}/`}>{w.data.title}</a>
+  {line && <p>{line}</p>}
+  <span>{w.data.org}, {w.data.period.slice(0, 4)}{site.demos[w.id] && `, ${site.demos[w.id]}`}</span>
+</li>

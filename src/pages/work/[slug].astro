@@ -4,6 +4,8 @@ import { getWork } from '../../collections';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../site';
 import Art from '../../components/Art.astro';
+import MapDemo from '../../components/MapDemo.astro';
+import TesterDemo from '../../components/TesterDemo.astro';
 
 export async function getStaticPaths() {
   const work = await getWork();
@@ -22,7 +24,7 @@ const tag = entry.data.tags[0] ?? 'Engineering';
       {' · '}{tag} · {entry.data.period.slice(0, 4)}
     </p>
     <h1>{entry.data.title}</h1>
-    <Art name={entry.data.art} label={entry.data.summary} />
+    {entry.id === 'kw-map-demo' ? <MapDemo /> : entry.id === site.tester.id ? <TesterDemo /> : <Art name={entry.data.art} label={entry.data.summary} />}
     <div class="prose"><Content /></div>
     <p><a href="/#work">← All case studies</a></p>
   </article>

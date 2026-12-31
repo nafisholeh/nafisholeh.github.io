@@ -11,18 +11,13 @@ const qrRows = Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_,
 
 const data = {
   name: ['Rachmad', 'Nafisholeh'],
-  role: 'Software Engineer',
+  role: 'Full Stack Engineer',
+  line: 'AI tooling & agents',
   monogram: 'RN',
-  fields: [
-    { label: 'Stack', value: 'TypeScript · React · Node.js' },
-    { label: 'Domains', value: 'Auto · Property · Crypto' },
-    { label: 'Passion', value: 'AI tooling & agents' },
-  ],
   photo: site.photo,
   qr: qrRows,
   qrLabel: 'linkedin.com/in/rachmad-nafisholeh',
-  site: 'nafisholeh.github.io',
-  ribbon: 'NAFISHOLEH  ·  SOFTWARE ENGINEER  ·  ',
+  ribbon: 'NAFIS   ·',
 };
 ---
 <script is:inline>
@@ -34,30 +29,19 @@ const data = {
     if (!calm && gl) { document.documentElement.classList.add('badge-loading'); }
   })();
 </script>
-<div class="badge-wrap">
-  <div class="badge-stage" id="badge" data-badge={JSON.stringify(data)}>
-    <div class="badge-loader" aria-hidden="true">
-      <span class="bl-strap"></span>
-      <span class="bl-swing">
-        <span class="bl-clip"></span>
-        <span class="bl-card">
-          <span class="bl-photo"></span>
-          <span class="bl-line"></span>
-          <span class="bl-line bl-short"></span>
-          <span class="bl-line bl-rows"></span>
-          <span class="bl-line bl-rows bl-short"></span>
-        </span>
-      </span>
+<!-- This box is exactly where the card hangs: the loader, the still card and the 3D card all take their place from it. -->
+<div class="badge-stage" id="badge" data-badge={JSON.stringify(data)}>
+  <div class="badge-loader" aria-hidden="true">
+    <span class="badge-strap"></span>
+    <span class="bl-card"><span class="bl-photo"></span><span class="bl-line"></span><span class="bl-line bl-short"></span></span>
+  </div>
+  <div class="badge-static" aria-hidden="true">
+    <span class="badge-strap"></span>
+    <div class="badge-card">
+      {site.photo ? <img class="badge-photo" src={site.photo} alt="" width="120" height="120" /> : <span class="badge-mono">RN</span>}
+      <strong>{site.fullName}</strong>
+      <span>Full Stack Engineer</span>
     </div>
-    <div class="badge-static" aria-hidden="true">
-      <span class="badge-strap"></span>
-      <div class="badge-card">
-        {site.photo ? <img class="badge-photo" src={site.photo} alt="" width="120" height="120" /> : <span class="badge-mono">RN</span>}
-        <strong>{site.fullName}</strong>
-        <span>{site.role}</span>
-      </div>
-    </div>
-    <p class="badge-hint" aria-hidden="true">Drag the badge, or tap it to flip</p>
   </div>
 </div>
 

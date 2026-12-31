@@ -1,0 +1,54 @@
+---
+import { site } from '../site';
+
+// The AI tester at work on a toy shop. On the home page and on top of its case study.
+const checks = ['Two coffees cost $6', 'The code takes $1 off', 'The code works only once', 'The order goes through'];
+const bugs = [
+  ['total', 'Wrong total'],
+  ['twice', 'Code works twice'],
+  ['button', 'Button does nothing'],
+  ['', 'No bug'],
+];
+---
+<noscript><style is:inline>.tester-demo { display: none; }</style></noscript>
+<div class="tester-demo" role="group" aria-label="Demo: an automatic tester uses a small shop, checks four things and keeps a picture of each result">
+  <div class="print tester-print">
+    <div class="shop" aria-hidden="true" inert>
+      <div class="shop-card">
+        <b class="shop-name">Corner Café</b>
+        <span class="shop-line"><span>Coffee, $3</span><span class="shop-count"><b data-count>1</b><i data-part="more">+</i></span></span>
+        <span class="shop-line"><i class="shop-code" data-part="code"></i><i class="shop-use" data-part="use">Use code</i></span>
+        <span class="shop-line shop-sum"><span>Total</span><b data-part="total">$3</b></span>
+        <i class="shop-order" data-part="order">Order</i>
+      </div>
+      <span class="tester-hand">
+        <svg viewBox="0 0 22 26" width="22" height="26"><path d="M2 2v19l5.2-4.7 3.6 8 3.8-1.7-3.5-7.9H18z" /></svg>
+        <em>AI tester</em>
+      </span>
+    </div>
+    <div class="tester-list">
+      <ol class="checks">
+        {checks.map((c) => (
+          <li>
+            <span class="shot" aria-hidden="true" />
+            <span><span>{c}</span><em class="wrong" /></span>
+            <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" /><path class="yes" d="M7 12.4l3.4 3.4L17 9" /><path class="no" d="M8.2 8.2l7.6 7.6M15.8 8.2l-7.6 7.6" /></svg>
+          </li>
+        ))}
+      </ol>
+      <p class="tester-result" role="status" />
+    </div>
+  </div>
+  <div class="bugs">
+    <span id="hide-a-bug">Hide a bug in the shop:</span>
+    <div role="group" aria-labelledby="hide-a-bug">{bugs.map(([value, label]) => <button type="button" value={value} aria-pressed="false">{label}</button>)}</div>
+  </div>
+  <p class="tester-note">The shop is made up for this page and the clicks are scripted. {site.tester.real}</p>
+</div>
+<script>
+  import { mountTester } from '../scripts/tester-demo';
+  const root = document.querySelector<HTMLElement>('.tester-demo');
+  if (root) {
+    mountTester(root);
+  }
+</script>

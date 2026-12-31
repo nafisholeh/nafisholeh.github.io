@@ -7,11 +7,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 export interface BadgeData {
   name: string[];
   role: string;
+  line: string;
   monogram: string;
-  fields: { label: string; value: string }[];
   qr: string[];
   qrLabel: string;
-  site: string;
   ribbon: string;
   photo?: string;
 }
@@ -19,20 +18,15 @@ export interface BadgeData {
 const W = 0.86;
 const H = 1.36;
 // The strap hangs from a pivot above the top of the page, so the strap and its shadow both run off
-// the top edge with no end in view, wherever the card is dragged. 0.92 of strap shows below the edge.
+// the top edge with no end in view, wherever the card is dragged.
 const PIVOT_UP = 0.6;
-const ROPE_LEN = 0.92 + PIVOT_UP;
+const RING_UP = 0.124; // card's top edge to the ring it hangs from
 const SEGMENTS = 20;
-const SEG = ROPE_LEN / SEGMENTS;
-// Gravity scaled with the longer strap so the swing keeps the timing of the original 0.92 strap.
-const GRAVITY_Y = (-9.8 * ROPE_LEN) / 0.92;
 // Physics runs on its own clock, not once per drawn frame: otherwise the badge needs 5.7 s to come to rest
 // on a 60 Hz screen and 3.2 s on a 120 Hz one.
 const STEP = 1 / 240;
 const TEX_W = 1024;
 const TEX_H = Math.round((TEX_W * H) / W);
-const INK = '#1f2320';
-const SOFT = '#5d625b';
 const ACCENT = '#a8452a';
 const DEPTH = 0.024;
 
@@ -58,23 +52,8 @@ function face(paint: (ctx: CanvasRenderingContext2D) => void) {
   return c;
 }
 
-// Decorative barcode, stable for a given text.
-function barcode(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, h: number) {
-  let seed = [...text].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  let cx = x;
-  ctx.fillStyle = INK;
-  while (cx < x + w) {
-    seed = (seed * 1103515245 + 12345) >>> 0;
-    const bw = 3 + (seed % 4) * 3;
-    if ((seed >> 4) % 3 !== 0) {
-      ctx.fillRect(cx, y, bw, h);
-    }
-    cx += bw + 3;
-  }
-}
-
-// Photo-led front, after the reference: photo with a curved cut-out holding the mark, bold name,
-// role pill, label rows, barcode, corner wave.
+// Front: large photo with a small mark, name, role pill, corner wave. The card hangs small on the page, so it carries
+// only what can be read at that size; everything else stands next to it as text.
 const SLATE = '#2e5b5f';
 function slot(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = '#ddd6c9';
@@ -102,90 +81,62 @@ function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: string, si
 
 function drawFront(d: BadgeData, photo?: HTMLImageElement) {
   return face((ctx) => {
-    ctx.fillStyle = '#faf7f0';
-    ctx.fillRect(0, 0, TEX_W, TEX_H);
     slot(ctx);
 
     // Photo area.
     const px = 70;
     const py = 84;
     const pw = TEX_W - 140;
-    const ph = 750;
+    const ph = 850;
     ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(px, py, pw, ph, [64, 64, 48, 0]);
+    rr(ctx, px, py, pw, ph, 56);
     ctx.clip();
     if (photo) {
       const scale = Math.max(pw / photo.width, ph / photo.height);
       const w = photo.width * scale;
       const h = photo.height * scale;
-      // Crop from lower down so the face sits higher and clears the curved cut-out.
-      ctx.drawImage(photo, px + (pw - w) / 2, py + (ph - h) * 0.8, w, h);
+      ctx.drawImage(photo, px + (pw - w) / 2, py + (ph - h) * 0.6, w, h);
     } else {
-      const g = ctx.createLinearGradient(px, py, px + pw, py + ph);
-      g.addColorStop(0, '#4f6b6c');
-      g.addColorStop(1, '#b9c6c2');
-      ctx.fillStyle = g;
+      ctx.fillStyle = '#b9c6c2';
       ctx.fillRect(px, py, pw, ph);
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fillStyle = SLATE;
       ctx.textAlign = 'center';
-      ctx.font = '700 260px "Schibsted Grotesk", sans-serif';
-      ctx.fillText(d.monogram, TEX_W / 2 + 90, py + 450);
+      ctx.font = '700 300px "Schibsted Grotesk", sans-serif';
+      ctx.fillText(d.monogram, TEX_W / 2, py + 530);
     }
     ctx.restore();
 
-    // White cut-out over the photo's lower left.
+    // Mark on the photo's lower left corner, with a paper-coloured rim.
+    ctx.beginPath();
+    ctx.arc(168, py + ph - 26, 86, 0, Math.PI * 2);
     ctx.fillStyle = '#faf7f0';
-    ctx.beginPath();
-    ctx.moveTo(0, 671);
-    ctx.lineTo(400, 671);
-    ctx.bezierCurveTo(500, 671, 520, py + ph, 640, py + ph);
-    ctx.lineTo(0, py + ph);
-    ctx.closePath();
     ctx.fill();
-
-    // Mark + wordmark in the cut-out.
-    ctx.fillStyle = SLATE;
     ctx.beginPath();
-    ctx.arc(140, 752, 44, 0, Math.PI * 2);
+    ctx.arc(168, py + ph - 26, 70, 0, Math.PI * 2);
+    ctx.fillStyle = SLATE;
     ctx.fill();
     ctx.fillStyle = '#faf7f0';
     ctx.textAlign = 'center';
-    ctx.font = '700 50px "Schibsted Grotesk", sans-serif';
-    ctx.fillText('N', 140, 770);
-    ctx.fillStyle = SLATE;
-    ctx.textAlign = 'left';
-    ctx.font = '600 42px "Schibsted Grotesk", sans-serif';
-    ctx.fillText('Nafis', 202, 744);
-    ctx.fillText('Engineering', 202, 790);
+    ctx.font = '700 84px "Schibsted Grotesk", sans-serif';
+    ctx.fillText('N', 168, py + ph + 4);
 
     // Name and role.
     ctx.fillStyle = SLATE;
-    ctx.textAlign = 'center';
-    const full = d.name.join(' ');
-    fitFont(ctx, full, '700', 88, '"Schibsted Grotesk", sans-serif', TEX_W - 120);
-    ctx.fillText(full, TEX_W / 2, 962);
-    ctx.font = '700 50px "Schibsted Grotesk", sans-serif';
-    const rw = ctx.measureText(d.role).width + 72;
+    d.name.forEach((part, i) => {
+      fitFont(ctx, part, '700', 142, '"Schibsted Grotesk", sans-serif', TEX_W - 140);
+      ctx.fillText(part, TEX_W / 2, 1106 + i * 134);
+    });
+    ctx.font = '700 62px "Schibsted Grotesk", sans-serif';
+    const rw = ctx.measureText(d.role).width + 84;
     ctx.fillStyle = ACCENT;
-    rr(ctx, TEX_W / 2 - rw / 2, 1000, rw, 82, 20);
+    rr(ctx, TEX_W / 2 - rw / 2, 1302, rw, 104, 26);
     ctx.fill();
     ctx.fillStyle = '#faf7f0';
-    ctx.fillText(d.role, TEX_W / 2, 1058);
-
-    // Label rows.
-    d.fields.forEach((f, i) => {
-      const y = 1180 + i * 66;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = SLATE;
-      ctx.font = '700 44px "Schibsted Grotesk", sans-serif';
-      ctx.fillText(f.label, 104, y);
-      fitFont(ctx, `: ${f.value}`, '400', 44, '"Schibsted Grotesk", sans-serif', TEX_W - 70 - 320);
-      ctx.fillText(`: ${f.value}`, 320, y);
-    });
-
-    barcode(ctx, full, 296, 1366, 432, 96);
+    ctx.fillText(d.role, TEX_W / 2, 1375);
     cornerWave(ctx);
+    ctx.fillStyle = SLATE;
+    ctx.font = '600 58px "Schibsted Grotesk", sans-serif';
+    ctx.fillText(d.line, TEX_W / 2, 1478);
   });
 }
 
@@ -254,7 +205,10 @@ function strapTexture(text: string) {
   ctx.fillStyle = '#e9e1d2';
   ctx.font = '600 38px "Schibsted Grotesk", sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, 24, 50);
+  // Short and repeated, so the little strap that shows always carries a whole name.
+  for (let i = 0; i < 5; i++) {
+    ctx.fillText(text, 24 + (i * c.width) / 5, 50);
+  }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
@@ -292,8 +246,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   // Phones and touch devices get a light path: no real-time shadow map, simpler materials,
   // a canvas that scrolls with the page instead of re-rendering on every scroll.
   const lite = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 960;
-  const renderer = new THREE.WebGLRenderer({ antialias: !lite || window.devicePixelRatio < 2, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.25 : 1.5));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 2 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -302,9 +256,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `ID badge: ${d.name.join(' ')}, ${d.role}. Drag it, or tap it to flip.`);
-  // Full-viewport overlay above the page; it never takes clicks itself (window listeners do).
-  canvas.className = lite ? 'badge-overlay badge-overlay-lite' : 'badge-overlay';
-  document.body.appendChild(canvas);
+  // Lies over the page and scrolls away with it; it never takes clicks itself (window listeners do).
+  canvas.className = 'badge-overlay';
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -342,16 +295,16 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
 
-    return lite
-      ? new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, roughness: 0.45 })
-      : new THREE.MeshPhysicalMaterial({
-          map: t,
-          transparent: true,
-          alphaTest: 0.5,
-          roughness: 0.45,
-          clearcoat: 0.12,
-          clearcoatRoughness: 0.4,
-        });
+    // Low specular: at this size the room's reflection would only wash the print out.
+    return new THREE.MeshPhysicalMaterial({
+      map: t,
+      transparent: true,
+      alphaTest: 0.5,
+      roughness: 0.6,
+      specularIntensity: 0.3,
+      clearcoat: lite ? 0 : 0.08,
+      clearcoatRoughness: 0.4,
+    });
   };
   const photo = d.photo
     ? await new Promise<HTMLImageElement | undefined>((ok) => {
@@ -455,15 +408,18 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
   // Physics: rope particles (last one is the ring) plus a card-bottom particle.
   // The strap behaves like a retractable badge reel: it pays out while pulled and winds back on release.
+  // Strap length and gravity follow from where the card hangs on the page, see `resize`.
+  let seg = 0.05;
+  let gravity = -10;
   const anchor = new THREE.Vector3(0, 1.1, 0);
-  const pts = Array.from({ length: SEGMENTS + 1 }, (_, i) => new THREE.Vector3(0, anchor.y - SEG * i, 0));
+  const pts = Array.from({ length: SEGMENTS + 1 }, (_, i) => new THREE.Vector3(0, anchor.y - seg * i, 0));
   const prev = pts.map((p) => p.clone());
   const DROP = -inner.position.y; // pivot to card centre
   const CARD_LEN = DROP + H / 2; // pivot to card bottom
   const RING = SEGMENTS;
   const bottom = new THREE.Vector3(0, pts[RING].y - CARD_LEN, 0);
   const bottomPrev = bottom.clone();
-  let segLen = SEG;
+  let segLen = seg;
   let twist = 0;
   let twistVel = 0;
   let flipped = false;
@@ -474,13 +430,13 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
   const integrate = (p: THREE.Vector3, q: THREE.Vector3, dt: number) => {
     // A little extra air drag only while the reel is still winding in after a long pull.
-    const damp = !grabbed && segLen > SEG * 1.2 ? 0.972 : 0.988;
+    const damp = !grabbed && segLen > seg * 1.2 ? 0.972 : 0.988;
     const vx = (p.x - q.x) * damp;
     const vy = (p.y - q.y) * damp;
     const vz = (p.z - q.z) * 0.95;
     q.copy(p);
     p.x += vx;
-    p.y += vy + GRAVITY_Y * dt * dt;
+    p.y += vy + gravity * dt * dt;
     p.z += vz - p.z * 0.03;
   };
   const constrain = (a: THREE.Vector3, b: THREE.Vector3, len: number, wa: number, wb: number) => {
@@ -494,10 +450,10 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   function step(dt: number) {
     // Reel: pays out only past the strap's natural reach, winds back gently (no yank).
     if (grabbed) {
-      const want = Math.max(SEG, (anchor.distanceTo(grabTarget) / SEGMENTS) * 1.02);
+      const want = Math.max(seg, (anchor.distanceTo(grabTarget) / SEGMENTS) * 1.02);
       segLen += (want - segLen) * 0.5;
-    } else if (segLen > SEG) {
-      segLen = Math.max(SEG, segLen - (segLen - SEG) * 0.02 - 0.0004);
+    } else if (segLen > seg) {
+      segLen = Math.max(seg, segLen - (segLen - seg) * 0.02 - 0.0004);
     }
     for (let i = 1; i <= SEGMENTS; i++) {
       if (!(grabbed && i === RING)) {
@@ -774,7 +730,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     }
     place();
     renderer.render(scene, camera);
-    const moving = grabbed || before.distanceTo(pts[RING]) > 1e-5 || Math.abs(twistVel) > 1e-3 || segLen - SEG > 1e-4;
+    const moving = grabbed || before.distanceTo(pts[RING]) > 1e-5 || Math.abs(twistVel) > 1e-3 || segLen - seg > 1e-4;
     idle = moving ? 0 : idle + 1;
     if (idle < 30) {
       raf = requestAnimationFrame(frame);
@@ -788,47 +744,47 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     }
   }
 
-  // Layout: desktop hangs the hook over the left column; phones hang it at the top of the page and
-  // let it scroll away with the page.
-  let wide = true;
-  let worldPerPx = 0.003;
+  // Layout: the card at rest fills the badge box on the page. Its size gives the scale, its top edge the strap's length.
   let lastWidth = 0;
   const resize = () => {
-    const width = window.innerWidth;
+    const width = root.clientWidth;
     // Phones fire resize when the address bar shows or hides: ignore height-only changes there.
     if (lite && width === lastWidth) {
       return;
     }
     lastWidth = width;
-    // Phones: the canvas reaches well below the first screen, so the card can be pulled down
-    // past the hero without being clipped by the canvas edge.
-    const reach = lite ? 1.7 : 1;
-    const height = Math.round(window.innerHeight * reach);
+    // The canvas reaches below the first screen, so the card can be pulled past the bottom edge.
+    const height = Math.round(window.innerHeight * (lite ? 1.6 : 1.3));
     renderer.setSize(width, height, false);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     camera.aspect = width / Math.max(height, 1);
-    wide = width >= 960;
-    camera.position.set(0, 0, (wide ? 5.3 : 6.4) * reach);
-    camera.updateProjectionMatrix();
-    const top = camera.position.z * Math.tan(THREE.MathUtils.degToRad(15));
-    worldPerPx = (2 * top) / height;
     const stage = host.getBoundingClientRect();
-    const hookPx = wide ? stage.left + stage.width / 2 : width / 2;
-    anchor.x = (hookPx - width / 2) * worldPerPx;
+    const px = stage.width / W; // pixels per world unit
+    const top = height / px / 2;
+    camera.position.set(0, 0, top / Math.tan(THREE.MathUtils.degToRad(15)));
+    camera.updateProjectionMatrix();
+    const rope = Math.max(0.2, (stage.top + window.scrollY) / px - RING_UP) + PIVOT_UP;
+    seg = rope / SEGMENTS;
+    gravity = (-9.8 * rope) / 0.92; // scaled with the strap, so the swing keeps its timing
+    anchor.x = (stage.left + stage.width / 2 - width / 2) / px;
     // The pivot sits out of view above the top edge.
     anchor.y = top + PIVOT_UP;
     hook.position.copy(anchor);
+    // Hang straight under the pivot, so nothing moves until it is touched, also after the phone is turned.
+    if (!grabbed) {
+      segLen = seg;
+      pts.forEach((p, i) => {
+        p.set(anchor.x, anchor.y - seg * i, 0);
+        prev[i].copy(p);
+      });
+      bottom.set(anchor.x, pts[RING].y - CARD_LEN, 0);
+      bottomPrev.copy(bottom);
+    }
     wake();
   };
   window.addEventListener('resize', resize);
   resize();
-  // Start already hanging straight under the hook, so nothing moves until touched.
-  pts.forEach((p, i) => {
-    p.set(anchor.x, anchor.y - SEG * i, 0);
-    prev[i].copy(p);
-  });
-  bottom.set(anchor.x, pts[RING].y - CARD_LEN, 0);
-  bottomPrev.copy(bottom);
-  wake();
+  // Only now that it has its size: an unsized canvas is wider than a phone and makes the page zoom out for a moment.
+  document.body.appendChild(canvas);
 }

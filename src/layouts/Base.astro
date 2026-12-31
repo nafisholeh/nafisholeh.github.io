@@ -39,7 +39,7 @@ const hasNotes = (await getNotes()).length > 0;
       jobTitle: site.role,
       url: Astro.site,
       sameAs: [site.links.linkedin, site.links.github],
-      knowsAbout: ['TypeScript', 'React', 'Node.js', 'GraphQL', 'AI agents', 'Test automation'],
+      knowsAbout: ['AI agents', 'Test automation', 'TypeScript', 'React', 'Node.js', 'GraphQL'],
     })} />}
     <meta name="theme-color" content={'#f3efe6'} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -54,6 +54,7 @@ const hasNotes = (await getNotes()).length > 0;
       <nav class="nav" aria-label="Main">
         <a class="brand" href="/">{site.name}<span>.</span></a>
         <div class="nav-links">
+          <a href="/#ai">AI</a>
           <a href="/#work">Case studies</a>
           {hasNotes && <a href="/notes/">Notes</a>}
           <a href="/career/">Career</a>

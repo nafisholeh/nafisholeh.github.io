@@ -2,14 +2,43 @@
 export const site = {
   name: 'Nafis',
   fullName: 'Rachmad Nafisholeh',
-  role: 'Software engineer',
-  headline: 'Engineering at AI speed, with proof at every step.',
-  intro:
-    'Eight years building web and mobile products people rely on: a crypto wallet, a CRM for about 200,000 real estate agents, an app with more than 50,000 downloads, and today a sales platform for car brands. I work AI-first: AI helps me plan and write code, and an AI tester I built checks my changes in the real app before they ship.',
+  role: 'AI-native full stack engineer',
+  years: '8 years',
+  // First screen: facts only, no describing myself. **What the eye should catch**, _where_.
+  facts: [
+    // The 80% is my estimate, the same line as in the CV.
+    'An **AI tester** I built cut our testing time by about **80%**, by my estimate.',
+    'Now: a **sales platform for car brands**.',
+    'Before: a **crypto wallet** at _Exodus_, and a CRM for about **200,000 real estate agents** at _Keller Williams_.',
+  ],
+  // The one highlight of the home page. Numbers, links and the list under it show only when their case study is published.
+  tester: {
+    id: 'agentic-qa-runner',
+    where: 'My current job, 2026',
+    title: 'I built an AI that tests our app the way a person does',
+    text: [
+      'It clicks through the app like a real user, checks that each change works, and saves screenshots and video as proof.',
+      'A check that took a person a long session now runs on request.',
+    ],
+    real: 'At work, the AI writes the steps itself and repairs them when a screen changes.',
+    numbers: [
+      { id: 'agentic-qa-runner', value: 'Up to 2.8×', text: 'faster long runs, with three browsers at once' },
+      { id: 'verification-reports', value: '40+', text: 'test reports with video proof, in two months' },
+      { id: 'agentic-qa-runner', value: '25 of 26', text: 'checks passed on a colleague’s change. The other one was a real bug.' },
+    ],
+    more: [
+      { id: 'agent-navigation', line: 'What it learns becomes shared code, so nobody has to teach it twice. 35 user journeys so far.' },
+      { id: 'test-data-mcp', line: 'Testers ask for test data in plain words and no longer wait for me.' },
+      { id: 'docs-for-people-and-ai', line: 'AI wrote the drafts, and a second AI checked each statement against the code.' },
+      { id: 'proposals', line: 'One of them: an AI that looks into a new bug report before a developer opens it.' },
+    ],
+  },
   // Badge photo: put the file in public/ and set e.g. '/badge-photo.jpg'. Empty shows the monogram.
   photo: '/badge-photo.jpg',
-  // Case studies shown first on the home page, in this order. The rest sit behind "Show all".
-  featured: ['kw-map-demo', 'exodus-cloud-backup', 'exodus-news-service', 'kw-pubsub-worker', 'muslimnesia-rebuild'],
+  // Case studies listed first, best first. The last name always closes the visible list, the rest sit behind "Show more".
+  featured: ['export-background-job', 'admin-bundle-split', 'exodus-cloud-backup', 'kw-map-demo', 'phone-otp-verification', 'exodus-news-service', 'hanging-badge', 'single-sign-out', 'exodus-cpu-incident', 'kw-email-charts', 'kw-pubsub-worker', 'exodus-rerender', 'exodus-animations-switch', 'muslimnesia-rebuild'],
+  // Case studies with something to play with.
+  demos: { 'kw-map-demo': 'with a map you can drag' } as Record<string, string>,
   notesIntro: 'Short pieces on judgement: what I check, what I refuse to trust, and what changed my mind. Each one comes from real work.',
   // PostHog project key (public by design, safe to commit). Empty = no analytics.
   analytics: { key: 'phc_quhYW6wUG3688o32CQzuPPvkEHGFQeVbRLsdM90ZmvD', apiHost: 'https://us.i.posthog.com', domain: 'nafisholeh.github.io' },
@@ -40,12 +69,5 @@ export const site = {
   education: [
     { name: 'Pusan National University, South Korea', period: '2014 – 2016', line: 'Big Data. Research assistant in a networked systems lab.', url: '' },
     { name: 'Sepuluh Nopember Institute of Technology, Indonesia', period: '2009 – 2013', line: 'Computer Science. Second place in a national wireless innovation contest and in a regional game contest.', url: '' },
-  ],
-  // A metric shows only when the case study it comes from is published.
-  metrics: [
-    { value: '30 → 1', label: 'server CPUs, after I traced a sudden spike to an image cache (2022)', source: 'exodus-cpu-incident', tone: 'cool' },
-    { value: '200,000', label: 'personal chart emails a week, built without a single image (2020)', source: 'kw-email-charts', tone: 'cool' },
-    { value: '100,000', label: 'shapes on one map, made smooth in time for a live demo (2020)', source: 'kw-map-demo', tone: 'warm' },
-    { value: '50,000+', label: 'downloads of an app I rebuilt alone in two months (2018)', source: 'muslimnesia-rebuild', tone: 'warm' },
   ],
 };

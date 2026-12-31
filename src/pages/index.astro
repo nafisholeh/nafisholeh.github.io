@@ -1,8 +1,9 @@
 ---
 import { getWork } from '../collections';
 import Base from '../layouts/Base.astro';
+import AiTester from '../components/AiTester.astro';
 import Badge from '../components/Badge.astro';
-import Card from '../components/Card.astro';
+import CaseRow from '../components/CaseRow.astro';
 import NoteRow from '../components/NoteRow.astro';
 import { getNotes } from '../notes';
 import { site } from '../site';
@@ -11,24 +12,24 @@ import { site } from '../site';
 const work = (await getWork()).sort(
   (a, b) => b.data.impact - a.data.impact || b.data.period.localeCompare(a.data.period),
 );
-const published = new Set(work.map((w) => w.id));
-const metrics = site.metrics.filter((m) => published.has(m.source));
-// Hand-picked stories first; fall back to the top four by impact if none are published.
-let featured = site.featured.flatMap((id) => work.filter((w) => w.id === id));
-if (featured.length === 0) {
-  featured = work.slice(0, 4);
-}
-const more = work.filter((w) => !featured.includes(w));
+const SHOWN = 10; // case studies listed before "Show more"
+const { tester } = site;
+const isAi = (id: string) => id === tester.id || tester.more.some((m) => m.id === id);
+const rest = work.filter((w) => !isAi(w.id));
+const picked = site.featured.flatMap((id) => rest.filter((w) => w.id === id));
+const first = picked.length > SHOWN ? [...picked.slice(0, SHOWN - 1), picked.at(-1)!] : picked;
+const more = rest.filter((w) => !first.includes(w));
 const notes = await getNotes();
+const plain = site.facts.map((f) => f.replace(/[*_]/g, ''));
+const rich = site.facts.map((f) => f.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/_(.+?)_/g, '<b>$1</b>'));
 ---
-<Base title={`${site.fullName} · Software engineer`} description={site.intro} home>
-  <Badge />
-  <main class="wrap home-main">
-    <section class="hero">
+<Base title={`${site.fullName} · ${site.role}`} description={`${site.role}, ${site.years}. ${plain.join(' ')}`} home>
+  <main class="wrap">
+    <section class="row hero">
+      <Badge />
       <div class="hero-text">
-        <p class="hero-role">{site.fullName} · AI-native software engineer</p>
-        <h1>{site.headline}</h1>
-        <p>{site.intro}</p>
+        <h1>{site.fullName}<span class="gone">, </span><small>{site.role}, {site.years}</small></h1>
+        <ul class="facts">{rich.map((f) => <li set:html={f} />)}</ul>
         <div class="hero-actions">
           {site.links.cv && <a class="btn" href={site.links.cv}>Download CV</a>}
           {site.links.linkedin && <a class="btn btn-ghost" href={site.links.linkedin}>LinkedIn</a>}
@@ -36,38 +37,29 @@ const notes = await getNotes();
         </div>
       </div>
     </section>
-    {metrics.length > 0 && (
-      <div class="metrics">
-        {metrics.map((m) => (
-          <a class={`metric ${m.tone}`} href={`/work/${m.source}/`}><b>{m.value}</b><span>{m.label}</span><span class="more">Read the case study →</span></a>
-        ))}
-      </div>
-    )}
 
-    <h2 class="section-label" id="work">Case studies</h2>
-    {work.length === 0 ? (
-      <p class="empty">Case studies are on their way.</p>
-    ) : (
-      <>
-        <div class="cards cards-featured">
-          {featured.map((w) => <Card w={w} />)}
-        </div>
+    <AiTester work={work} />
+
+    <section class="row" id="work">
+      <h2>{rest.length} {rest.length < work.length && 'more '}case studies</h2>
+      <div>
+        <ul class="case-list">{first.map((w) => <CaseRow w={w} />)}</ul>
         {more.length > 0 && (
           <details class="more-cases">
-            <summary><span class="when-closed">Show {more.length} more case studies</span><span class="when-open">Show fewer</span></summary>
-            <div class="cards">
-              {more.map((w) => <Card w={w} />)}
-            </div>
+            <summary><span class="when-closed">Show {more.length} more</span><span class="when-open">Show fewer</span></summary>
+            <ul class="case-list">{more.map((w) => <CaseRow w={w} />)}</ul>
           </details>
         )}
-      </>
-    )}
+      </div>
+    </section>
 
     {notes.length > 0 && (
-      <section class="home-notes">
-        <h2 class="section-label" id="notes">Notes: how I think</h2>
-        <ul class="note-list">{notes.slice(0, 3).map((n) => <NoteRow n={n} />)}</ul>
-        <p><a class="btn btn-ghost" href="/notes/">Read all {notes.length} notes</a></p>
+      <section class="row" id="notes">
+        <h2>Notes: how I think</h2>
+        <div>
+          <ul class="note-list">{notes.slice(0, 3).map((n) => <NoteRow n={n} />)}</ul>
+          <p><a class="btn btn-ghost" href="/notes/">Read all {notes.length} notes</a></p>
+        </div>
       </section>
     )}
 

@@ -1,0 +1,36 @@
+---
+// The map from the story, before and after the fix, on top of its case study.
+const maps = [
+  { name: 'Before', tone: 'warm', text: 'Every small move redraws all 100,000 shapes.' },
+  { name: 'After', tone: 'cool', text: 'Only the shapes you can see are redrawn.' },
+];
+---
+<noscript><style is:inline>.lead-maps { display: none; }</style></noscript>
+<div class="lead-maps">
+  <div class="maps" tabindex="0" role="group" aria-label="Two copies of a map with 100,000 areas, before and after the fix. They move together. Drag one, or use the arrow keys.">
+    {maps.map((m) => (
+      <figure class={m.tone}>
+        <figcaption><strong>{m.name}</strong> <span class="map-rate" /></figcaption>
+        <div class="map-frame"><canvas aria-hidden="true" /><span class="map-finger" aria-hidden="true" /></div>
+        <p>{m.text}</p>
+      </figure>
+    ))}
+  </div>
+  <p class="maps-note">Drag either map. Both are small copies made for this page, timed on your own device.</p>
+</div>
+<script>
+  // Load the maps when they come near the screen.
+  const root = document.querySelector<HTMLElement>('.maps');
+  if (root) {
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          near.disconnect();
+          import('../scripts/map-demo').then(({ mountMaps }) => mountMaps(root));
+        }
+      },
+      { rootMargin: '300px' },
+    );
+    near.observe(root);
+  }
+</script>

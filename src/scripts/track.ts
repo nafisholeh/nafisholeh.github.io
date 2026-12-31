@@ -49,7 +49,7 @@ export function trackClicks() {
         return;
       }
       const href = a.getAttribute('href') ?? '';
-      const place = a.closest('nav') ? 'nav' : a.closest('.hero-actions') ? 'hero' : a.closest('footer') ? 'footer' : a.closest('.article') ? 'case_page' : 'body';
+      const place = a.closest('nav') ? 'nav' : a.closest('.hero-actions') ? 'hero' : a.closest('footer') ? 'footer' : a.closest('.article') ? 'case_page' : a.closest('.tester') ? 'ai_tester' : 'body';
       const caseId = href.match(/\/work\/([^/]+)\/?$/)?.[1];
       if (href.endsWith('.pdf') || href.endsWith('cv.html')) {
         track('cv_download', { place });
@@ -57,11 +57,11 @@ export function trackClicks() {
         track('github_click', { place });
       } else if (href.includes('linkedin.com')) {
         track('linkedin_click', { place });
-      } else if (a.closest('.metric') && caseId) {
-        track('metric_click', { case: caseId, metric: a.querySelector('b')?.textContent ?? '' });
-      } else if (a.closest('.card') && caseId) {
-        const card = a.closest('.card')!;
-        const list = [...document.querySelectorAll('.card')];
+      } else if (a.closest('.tester') && caseId) {
+        track('case_open', { case: caseId, featured: true, position: 0 });
+      } else if (a.closest('.case-row') && caseId) {
+        const card = a.closest('.case-row')!;
+        const list = [...document.querySelectorAll('.case-row')];
         track('case_open', { case: caseId, featured: !card.closest('.more-cases'), position: list.indexOf(card) + 1 });
       } else if (href.includes('/notes/')) {
         track('note_open', { note: href.match(/\/notes\/([^/]+)\/?/)?.[1] ?? 'all', place });
