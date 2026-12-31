@@ -16,6 +16,7 @@ const more = tester.more.flatMap(({ id, line }) => work.filter((w) => w.id === i
     <p class="meta">{tester.where}</p>
     <h2>{tester.title}</h2>
     {tester.text.map((t) => <p>{t}</p>)}
+    <p>The technical name is <strong>{tester.term}</strong>.</p>
     {has(tester.id) && <p class="more-link"><a class="go" href={`/work/${tester.id}/`}>Read how I built it</a></p>}
   </div>
   <div class="tester-show">

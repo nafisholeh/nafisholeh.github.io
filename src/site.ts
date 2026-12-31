@@ -7,7 +7,7 @@ export const site = {
   // First screen: facts only, no describing myself. **What the eye should catch**, _where_.
   facts: [
     // The 80% is my estimate, the same line as in the CV.
-    'An **AI tester** I built cut our testing time by about **80%**, by my estimate.',
+    'I built an **AI agent that tests our app**. It cut our testing time by about **80%**, by my estimate.',
     'Now: a **sales platform for car brands**.',
     'Before: a **crypto wallet** at _Exodus_, and a CRM for about **200,000 real estate agents** at _Keller Williams_.',
   ],
@@ -20,6 +20,8 @@ export const site = {
       'It clicks through the app like a real user, checks that each change works, and saves screenshots and video as proof.',
       'A check that took a person a long session now runs on request.',
     ],
+    // Plain words first, then the name that engineers and recruiters look for. The same words as in the CV.
+    term: 'agentic QA harness',
     real: 'At work, the AI writes the steps itself and repairs them when a screen changes.',
     numbers: [
       { id: 'agentic-qa-runner', value: 'Up to 2.8×', text: 'faster long runs, with three browsers at once' },
