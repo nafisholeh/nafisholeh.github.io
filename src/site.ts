@@ -29,10 +29,10 @@ export const site = {
       { id: 'agentic-qa-runner', value: '25 of 26', text: 'checks passed on a colleague’s change. The other one was a real bug.' },
     ],
     more: [
+      { id: 'planted-bugs', line: 'They ran a made-up business in a private copy of our app, to find bugs nobody was looking for.' },
       { id: 'agent-navigation', line: 'What it learns becomes shared code, so nobody has to teach it twice. 35 user journeys so far.' },
       { id: 'test-data-mcp', line: 'Testers ask for test data in plain words and no longer wait for me.' },
       { id: 'docs-for-people-and-ai', line: 'AI wrote the drafts, and a second AI checked each statement against the code.' },
-      { id: 'proposals', line: 'One of them: an AI that looks into a new bug report before a developer opens it.' },
     ],
   },
   // Badge photo: put the file in public/ and set e.g. '/badge-photo.jpg'. Empty shows the monogram.
