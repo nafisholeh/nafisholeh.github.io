@@ -25,7 +25,7 @@ While I worked on a ticket, I found code paths where a lead could be rejected an
 ## What I did
 
 - Drew every path a lead can take, including the edge cases, and brought it to the business analyst and product owner with a proposal for each path.
-- After they approved, used the diagram as the specification. The AI coding agent implemented it, and my QA runner verified each path on staging.
+- After they approved, used the diagram as the specification. The AI coding agent implemented it, and my AI testing agent verified each path on staging.
 - Made each lead save on its own, so one bad lead no longer fails the batch, and alerted support whenever a lead is rejected.
 
 ## Result

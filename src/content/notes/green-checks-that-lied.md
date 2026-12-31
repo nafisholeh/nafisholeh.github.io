@@ -8,7 +8,7 @@ art: debug
 summary: "Again and again a check passed and I was still wrong. The checks were fine. They answered a smaller question than the one I had."
 ---
 
-I repaired a bug that had left some old records in a wrong state. My AI tester ran and everything was green. Then I looked at which record it had used. It had made a new one. New records were never broken, so of course it passed. I asked for the same check on a record that was damaged in the past, and that one was still wrong.
+I repaired a bug that had left some old records in a wrong state. My AI testing agent ran and everything was green. Then I looked at which record it had used. It had made a new one. New records were never broken, so of course it passed. I asked for the same check on a record that was damaged in the past, and that one was still wrong.
 
 It was not the first time.
 

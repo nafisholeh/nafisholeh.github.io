@@ -16,7 +16,7 @@ The end-to-end suite failed at random, so a red build did not tell us much. Flak
 
 - Proposed a set of reliability changes to the team and applied them across the suite.
 - Traced most of the remaining failures to resource limits on the CI runners.
-- Later, while I built an AI QA runner, I saw the deeper pattern: most flakiness came from modals and dropdowns that were still animating. Tests that act at human pace were far more stable than tests that assume every UI is instant.
+- Later, while I built an AI agent that tests our app, I saw the deeper pattern: most flakiness came from modals and dropdowns that were still animating. Tests that act at human pace were far more stable than tests that assume every UI is instant.
 
 ## Result
 

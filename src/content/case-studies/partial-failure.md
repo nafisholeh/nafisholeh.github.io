@@ -17,7 +17,7 @@ When code handles a list (uploaded rows, incoming leads, records on a page), it 
 - **File uploads.** One unreadable row in an uploaded contract file failed the whole upload. Now the good rows are saved and the bad row is reported clearly. I agreed the rules with the business analyst and product owner first: all failed, some failed, all succeeded, each with its own message and email.
 - **Incoming leads.** One lead that failed checks could fail the batch it arrived in. Now each lead is saved or rejected on its own, and support is told about every rejection.
 - **Sign-in.** One rejected credential could fail an entire request. Now it fails only the part that needed it.
-- **A list page.** My AI testing tool found that one record with missing linked data made a whole page of 100 results fail to load. The bug only shows after more than 600 records. I reported it with the exact cause.
+- **A list page.** My AI testing agent found that one record with missing linked data made a whole page of 100 results fail to load. The bug only shows after more than 600 records. I reported it with the exact cause.
 
 ## Result
 

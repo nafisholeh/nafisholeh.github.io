@@ -5,7 +5,7 @@ tags: [Quality, testing, documentation, communication]
 visual: {"type": "stat", "value": "40+", "label": "verification reports in two months, each showing before and after on the same data"}
 art: report
 impact: 5
-summary: "My AI tester runs the checks and drafts the reports, and I review them: more than 40 in two months. Each one shows the bug and then the fix on the same data, so a reviewer does not have to redo the work."
+summary: "My AI testing agent runs the checks and drafts the reports, and I review them: more than 40 in two months. Each one shows the bug and then the fix on the same data, so a reviewer does not have to redo the work."
 ---
 
 ## Context

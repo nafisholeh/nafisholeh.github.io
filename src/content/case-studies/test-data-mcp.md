@@ -21,11 +21,11 @@ One ticket needed ten lead forms with different field names and tracking setting
 
 - The server holds the token and rotates it itself. The AI only calls named actions, such as "create a form" or "send a test lead".
 - The server gives advice, not a hard gate. A tester may build a "bad" form on purpose to test an edge case, so the server warns instead of refusing.
-- It chains into my QA runner: create a form, send a lead, then the runner continues from the real record.
+- It chains into my AI testing agent: create a form, send a lead, then the agent continues from the real record.
 
 ## Result
 
 - Analysts and support staff test the feature on staging without waiting for me.
 - One setup works for everyone, and token rotation needs no manual work.
 
-An AI agent wrote most of the code. The rules it has to follow are mine.
+An AI coding agent wrote most of the code. The rules it has to follow are mine.

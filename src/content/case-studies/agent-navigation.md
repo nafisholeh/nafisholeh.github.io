@@ -1,7 +1,7 @@
 ---
 title: "How an AI agent finds its way around a complex app, and needs to be taught only once"
 period: 2026-09
-tags: [AI testing, ai-agents, mcp, playwright, testing, knowledge-management]
+tags: [Agentic QA harness, ai-agents, mcp, playwright, testing, knowledge-management]
 visual: {"type": "flow", "title": "The learning loop", "steps": ["Replay the known path", "A step breaks", "Probe the page", "Ask if no source answers", "Fix the shared path", "Everyone starts from it"]}
 art: map
 impact: 8
@@ -10,7 +10,7 @@ summary: "The AI does not steer the app click by click. It builds the road once,
 
 ## Context
 
-I built an AI runner that verifies changes on a large, multi-tenant automotive retail platform. It drives the real app in a browser and returns screenshots, video and record links.
+I built an AI agent that tests changes on a large, multi-tenant automotive retail platform. It drives the real app in a browser and returns screenshots, video and record links.
 
 ## Problem
 
@@ -42,11 +42,11 @@ The app is built from two component libraries, so most screens are the same few 
 ## How it works underneath
 
 - **A map.** 35 journey files, about 6,800 lines. Each holds the steps, the business rules, the traps and a short log of screen changes. An index points to the right one.
-- **Eyes that suit the app.** The accessibility tree shows only part of what is on the page. So the runner reads component properties with small scripts, and picks controls by label, role or test id, never by screen position. A targeted read costs about a tenth of a full page snapshot.
+- **Eyes that suit the app.** The accessibility tree shows only part of what is on the page. So the agent reads component properties with small scripts, and picks controls by label, role or test id, never by screen position. A targeted read costs about a tenth of a full page snapshot.
 - **A probe.** When a step breaks, the agent replays the steps it knows and records what each screen offers: a picture, the controls, their properties and any notices. It chooses from facts, not from memory.
 - **Fast, plain failures.** Read-only checks run first and say what is missing, so a data problem is not mistaken for a broken step.
 - **Proof on the record.** A submission counts only when the saved record shows the entered data. A thank-you page is not proof. Early on, the agent "proved" a fix on the wrong record.
-- **Limits in code, not only in the prompt.** Destructive calls are blocked by the runner itself.
+- **Limits in code, not only in the prompt.** Destructive calls are blocked by the code around the AI.
 
 ## What it cannot do
 
