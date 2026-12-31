@@ -13,6 +13,7 @@ const intro = `Every role of ${site.fullName} since ${site.career.at(-1)!.period
 <Base title={`Career of ${site.fullName}`} description={intro} reader>
   <main class="article career">
     <h1>Career</h1>
+    <p class="standfirst">{site.careerIntro}</p>
     {site.career.map((r) => {
       const stories = work.filter((w) => w.data.org === r.org);
 

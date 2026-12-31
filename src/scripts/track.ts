@@ -51,7 +51,9 @@ export function trackClicks() {
       const href = a.getAttribute('href') ?? '';
       const place = a.closest('nav') ? 'nav' : a.closest('.hero-actions') ? 'hero' : a.closest('footer') ? 'footer' : a.closest('.article') ? 'case_page' : a.closest('.tester') ? 'ai_tester' : 'body';
       const caseId = href.match(/\/work\/([^/]+)\/?$/)?.[1];
-      if (href.endsWith('.pdf') || href.endsWith('cv.html')) {
+      if (href.startsWith('mailto:')) {
+        track('email_click', { place });
+      } else if (href.endsWith('.pdf') || href.endsWith('cv.html')) {
         track('cv_download', { place });
       } else if (href.includes('github.com')) {
         track('github_click', { place });
