@@ -1,5 +1,5 @@
 ---
-title: "Leading a frontend team of seven across ten CRM apps"
+title: "I led seven frontend engineers, and more than half of my contributions were code reviews"
 period: 2021-06
 org: Keller Williams
 tags: [Leadership, frontend, code-review, mentoring]

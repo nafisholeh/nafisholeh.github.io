@@ -1,5 +1,5 @@
 ---
-title: "Upgrading the building blocks under every screen, in about a month"
+title: "The migration guide left things out, so I read the library's source code"
 period: 2025-10
 tags: [Front end, react, ant-design, refactoring, frontend]
 visual: {"type": "stat", "value": "About 1 month", "label": "to upgrade the component library under almost every screen"}

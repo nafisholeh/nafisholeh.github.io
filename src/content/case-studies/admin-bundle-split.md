@@ -1,5 +1,5 @@
 ---
-title: "Making a slow admin app open much faster"
+title: "Our admin app sent about 80 sections to users who may see four"
 period: 2025-12
 tags: [Speed, performance, react, code-splitting, web-vitals]
 visual: {"type": "bars", "title": "Admin app download size (before = 100)", "unit": "", "items": [{"label": "Before", "value": 100}, {"label": "After", "value": 48}]}

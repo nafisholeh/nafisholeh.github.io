@@ -1,5 +1,5 @@
 ---
-title: "A report download that crashed the server, now ready in 90 seconds"
+title: "A report download that failed above 10,000 records, and now does 175,000 in 90 seconds"
 period: 2025-05
 tags: [Speed, node, background-jobs, excel, performance]
 visual: {"type": "bars", "title": "Time to export 175,000 records, one change at a time", "unit": "", "items": [{"label": "Small batches", "value": 3, "display": "3 min"}, {"label": "Plus a database index", "value": 1.5, "display": "1.5 min"}, {"label": "One big query (dropped)", "value": 2.4, "display": "2.4 min"}, {"label": "Final version", "value": 1.42, "display": "1.4 min"}]}

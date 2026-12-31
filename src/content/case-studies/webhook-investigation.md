@@ -1,5 +1,5 @@
 ---
-title: "Finding why leads from social ads never arrived"
+title: "Leads from social ads never arrived, and nobody knew why"
 period: 2026-07
 tags: [Investigation, webhooks, integrations, debugging]
 visual: {"type": "flow", "title": "Checking one layer at a time", "steps": ["Our endpoint: working", "Our access: working", "Test button: not a real end-to-end test", "Lead access screen: request pending"]}

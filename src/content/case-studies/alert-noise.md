@@ -1,5 +1,5 @@
 ---
-title: "One clear alert instead of hundreds of copies"
+title: "One expired login used to fill nine error reports. Now it raises one alert"
 period: 2026-11
 tags: [Reliability, observability, sentry, node, graphql]
 visual: {"type": "bars", "title": "Error tracker issues for one expired login", "unit": "", "items": [{"label": "Before", "value": 9}, {"label": "After", "value": 1}]}
