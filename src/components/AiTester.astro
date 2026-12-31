@@ -1,29 +1,27 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import CaseRow from './CaseRow.astro';
 import TesterDemo from './TesterDemo.astro';
 import { site } from '../site';
 
-// The one highlight of the home page. A number, a link or a story shows only when its case study is published.
+// The one highlight of the home page. A result, a link or a story shows only when its case study is published.
 const { work } = Astro.props as { work: CollectionEntry<'work'>[] };
 const has = (id: string) => work.some((w) => w.id === id);
 const { tester } = site;
-const numbers = tester.numbers.filter((n) => has(n.id));
+const results = tester.results.filter((r) => has(r.id));
 const more = tester.more.flatMap(({ id, line }) => work.filter((w) => w.id === id).map((w) => ({ w, line })));
 ---
 <section class="row tester" id="ai">
   <div class="tester-text">
-    <p class="meta">{tester.where}</p>
     <h2>{tester.title}</h2>
-    {tester.text.map((t) => <p>{t}</p>)}
+    <p>{tester.text}</p>
     <p>The technical name is <strong>{tester.term}</strong>.</p>
-    {has(tester.id) && <p class="more-link"><a class="go" href={`/work/${tester.id}/`}>Read how I built it</a></p>}
+    {has(tester.id) && <p><a href={`/work/${tester.id}/`}>Read how I built it</a></p>}
   </div>
   <div class="tester-show">
     <TesterDemo />
-    {numbers.length > 0 && (
-      <ul class="tester-numbers">
-        {numbers.map((n) => <li><a class="stretch" href={`/work/${n.id}/`}><b>{n.value}</b> <span>{n.text}</span></a></li>)}
+    {results.length > 0 && (
+      <ul class="tester-results">
+        {results.map((r) => <li><a href={`/work/${r.id}/`}>{r.number}</a> {r.rest}</li>)}
       </ul>
     )}
   </div>
@@ -31,6 +29,13 @@ const more = tester.more.flatMap(({ id, line }) => work.filter((w) => w.id === i
 {more.length > 1 && (
   <section class="row">
     <h2>More of my work with AI</h2>
-    <ul class="case-list">{more.map(({ w, line }) => <CaseRow w={w} line={line} />)}</ul>
+    <ul class="story-list">
+      {more.map(({ w, line }) => (
+        <li class="case-row">
+          <a class="stretch" href={`/work/${w.id}/`}>{w.data.title}</a>
+          <p>{line}</p>
+        </li>
+      ))}
+    </ul>
   </section>
 )}

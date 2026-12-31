@@ -11,22 +11,19 @@ export const site = {
     'Now: a **sales platform for car brands**.',
     'Before: a **crypto wallet** at _Exodus_, and a CRM for about **200,000 real estate agents** at _Keller Williams_.',
   ],
-  // The one highlight of the home page. Numbers, links and the list under it show only when their case study is published.
+  // The one highlight of the home page. Results, links and the list under it show only when their case study is published.
   tester: {
     id: 'agentic-qa-runner',
-    where: 'My current job, 2026',
-    title: 'I built an AI that tests our app the way a person does',
-    text: [
-      'It clicks through the app like a real user, checks that each change works, and saves screenshots and video as proof.',
-      'A check that took a person a long session now runs on request.',
-    ],
+    title: 'Watch the agent test a shop',
+    text: 'It clicks through the app like a real user, checks that each change works, and saves screenshots and video as proof.',
     // Plain words first, then the name that engineers and recruiters look for. The same words as in the CV.
     term: 'agentic QA harness',
     real: 'At work, the AI writes the steps itself and repairs them when a screen changes.',
-    numbers: [
-      { id: 'agentic-qa-runner', value: 'Up to 2.8×', text: 'faster long runs, with three browsers at once' },
-      { id: 'verification-reports', value: '40+', text: 'test reports with video proof, in two months' },
-      { id: 'agentic-qa-runner', value: '25 of 26', text: 'checks passed on a colleague’s change. The other one was a real bug.' },
+    // **The number** is the link to its case study, `rest` ends the sentence.
+    results: [
+      { id: 'agentic-qa-runner', number: '25 of 26 checks', rest: 'passed on a colleague’s change. The other one was a real bug.' },
+      { id: 'verification-reports', number: 'More than 40 test reports', rest: 'with video proof in two months.' },
+      { id: 'agentic-qa-runner', number: 'Long runs are up to 2.8 times faster', rest: 'with three browsers at once.' },
     ],
     more: [
       { id: 'planted-bugs', line: 'They ran a made-up business in a private copy of our app, to find bugs nobody was looking for.' },
@@ -39,9 +36,7 @@ export const site = {
   photo: '/badge-photo.jpg',
   // Case studies listed first, best first. The last name always closes the visible list, the rest sit behind "Show more".
   featured: ['export-background-job', 'admin-bundle-split', 'exodus-cloud-backup', 'kw-map-demo', 'phone-otp-verification', 'exodus-news-service', 'hanging-badge', 'single-sign-out', 'exodus-cpu-incident', 'kw-email-charts', 'kw-pubsub-worker', 'exodus-rerender', 'exodus-animations-switch', 'muslimnesia-rebuild'],
-  // Case studies with something to play with.
-  demos: { 'kw-map-demo': 'with a map you can drag' } as Record<string, string>,
-  notesIntro: 'Short pieces on judgement: what I check, what I refuse to trust, and what changed my mind. Each one comes from real work.',
+  notesIntro: 'Short notes about things I learnt at work.',
   // PostHog project key (public by design, safe to commit). Empty = no analytics.
   analytics: { key: 'phc_quhYW6wUG3688o32CQzuPPvkEHGFQeVbRLsdM90ZmvD', apiHost: 'https://us.i.posthog.com', domain: 'nafisholeh.github.io' },
   links: {

@@ -1,0 +1,13 @@
+---
+// The rest of a long list, behind one quiet button. The same on every page.
+interface Props {
+  count: number;
+  what?: string;
+  class?: string;
+}
+const { count, what, class: name } = Astro.props;
+---
+<details class:list={['more', name]}>
+  <summary><span class="when-closed">Show {count} more{what && ` ${what}`}</span><span class="when-open">Show fewer</span></summary>
+  <slot />
+</details>

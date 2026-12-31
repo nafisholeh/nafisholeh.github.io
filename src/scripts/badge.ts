@@ -27,15 +27,18 @@ const SEGMENTS = 20;
 const STEP = 1 / 240;
 const TEX_W = 1024;
 const TEX_H = Math.round((TEX_W * H) / W);
-const ACCENT = '#a8452a';
 const DEPTH = 0.024;
+
+// The badge wears the page's colours and font: one place to change them, the top of global.css.
+const css = getComputedStyle(document.documentElement);
+const [INK, SOFT, PAPER, YELLOW, SANS] = ['--ink', '--ink-soft', '--bg', '--yellow', '--sans'].map((name) => css.getPropertyValue(name).trim());
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
 
-// Printed card face: off-white PVC with rounded corners (outside stays transparent).
+// Printed card face: PVC with rounded corners (outside stays transparent).
 function face(paint: (ctx: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas');
   c.width = TEX_W;
@@ -44,7 +47,7 @@ function face(paint: (ctx: CanvasRenderingContext2D) => void) {
   rr(ctx, 0, 0, TEX_W, TEX_H, 56);
   ctx.save();
   ctx.clip();
-  ctx.fillStyle = '#faf7f0';
+  ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, TEX_W, TEX_H);
   paint(ctx);
   ctx.restore();
@@ -54,14 +57,13 @@ function face(paint: (ctx: CanvasRenderingContext2D) => void) {
 
 // Front: large photo with a small mark, name, role pill, corner wave. The card hangs small on the page, so it carries
 // only what can be read at that size; everything else stands next to it as text.
-const SLATE = '#2e5b5f';
 function slot(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = '#ddd6c9';
+  ctx.fillStyle = 'rgba(31, 35, 32, 0.14)';
   rr(ctx, TEX_W / 2 - 90, 26, 180, 30, 15);
   ctx.fill();
 }
 function cornerWave(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = SLATE;
+  ctx.fillStyle = INK;
   ctx.beginPath();
   ctx.moveTo(468, TEX_H);
   ctx.bezierCurveTo(520, 1560, 600, 1548, 760, 1548);
@@ -99,9 +101,9 @@ function drawFront(d: BadgeData, photo?: HTMLImageElement) {
     } else {
       ctx.fillStyle = '#b9c6c2';
       ctx.fillRect(px, py, pw, ph);
-      ctx.fillStyle = SLATE;
+      ctx.fillStyle = INK;
       ctx.textAlign = 'center';
-      ctx.font = '700 300px "Schibsted Grotesk", sans-serif';
+      ctx.font = `700 300px ${SANS}`;
       ctx.fillText(d.monogram, TEX_W / 2, py + 530);
     }
     ctx.restore();
@@ -109,64 +111,56 @@ function drawFront(d: BadgeData, photo?: HTMLImageElement) {
     // Mark on the photo's lower left corner, with a paper-coloured rim.
     ctx.beginPath();
     ctx.arc(168, py + ph - 26, 86, 0, Math.PI * 2);
-    ctx.fillStyle = '#faf7f0';
+    ctx.fillStyle = PAPER;
     ctx.fill();
     ctx.beginPath();
     ctx.arc(168, py + ph - 26, 70, 0, Math.PI * 2);
-    ctx.fillStyle = SLATE;
+    ctx.fillStyle = INK;
     ctx.fill();
-    ctx.fillStyle = '#faf7f0';
+    ctx.fillStyle = PAPER;
     ctx.textAlign = 'center';
-    ctx.font = '700 84px "Schibsted Grotesk", sans-serif';
+    ctx.font = `700 84px ${SANS}`;
     ctx.fillText('N', 168, py + ph + 4);
 
     // Name and role.
-    ctx.fillStyle = SLATE;
+    ctx.fillStyle = INK;
     d.name.forEach((part, i) => {
-      fitFont(ctx, part, '700', 142, '"Schibsted Grotesk", sans-serif', TEX_W - 140);
+      fitFont(ctx, part, '800', 142, SANS, TEX_W - 140);
       ctx.fillText(part, TEX_W / 2, 1106 + i * 134);
     });
-    ctx.font = '700 62px "Schibsted Grotesk", sans-serif';
+    ctx.font = `700 62px ${SANS}`;
     const rw = ctx.measureText(d.role).width + 84;
-    ctx.fillStyle = ACCENT;
+    ctx.fillStyle = YELLOW;
     rr(ctx, TEX_W / 2 - rw / 2, 1302, rw, 104, 26);
     ctx.fill();
-    ctx.fillStyle = '#faf7f0';
+    ctx.fillStyle = INK;
     ctx.fillText(d.role, TEX_W / 2, 1375);
     cornerWave(ctx);
-    ctx.fillStyle = SLATE;
-    ctx.font = '600 58px "Schibsted Grotesk", sans-serif';
+    ctx.fillStyle = INK;
+    ctx.font = `600 58px ${SANS}`;
     ctx.fillText(d.line, TEX_W / 2, 1478);
   });
 }
 
 function drawBack(d: BadgeData) {
   return face((ctx) => {
-    ctx.fillStyle = '#faf7f0';
-    ctx.fillRect(0, 0, TEX_W, TEX_H);
     slot(ctx);
     ctx.textAlign = 'center';
-    ctx.fillStyle = SLATE;
-    ctx.font = '700 68px "Schibsted Grotesk", sans-serif';
+    ctx.fillStyle = INK;
+    ctx.font = `700 68px ${SANS}`;
     ctx.fillText('Scan to connect', TEX_W / 2, 210);
-    ctx.fillStyle = '#5d625b';
-    ctx.font = '500 40px "Schibsted Grotesk", sans-serif';
+    ctx.fillStyle = SOFT;
+    ctx.font = `500 40px ${SANS}`;
     ctx.fillText('Point your phone camera here', TEX_W / 2, 275);
 
-    // QR code with a white quiet zone, dark slate modules.
+    // QR code with a quiet zone around it.
     const n = d.qr.length;
     const size = 660;
     const cell = Math.floor(size / (n + 8));
     const qs = cell * (n + 8);
     const qx = (TEX_W - qs) / 2;
     const qy = 340;
-    ctx.fillStyle = '#faf7f0';
-    rr(ctx, qx, qy, qs, qs, 28);
-    ctx.fill();
-    ctx.strokeStyle = '#dcd5c7';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.fillStyle = '#1f2320';
+    ctx.fillStyle = INK;
     d.qr.forEach((row, r) => {
       for (let c = 0; c < n; c++) {
         if (row[c] === '1') {
@@ -175,11 +169,11 @@ function drawBack(d: BadgeData) {
       }
     });
 
-    ctx.fillStyle = SLATE;
-    ctx.font = '600 40px "Schibsted Grotesk", sans-serif';
+    ctx.fillStyle = INK;
+    ctx.font = `600 40px ${SANS}`;
     ctx.fillText('LinkedIn', TEX_W / 2, qy + qs + 80);
-    ctx.fillStyle = '#5d625b';
-    ctx.font = '500 34px "Schibsted Grotesk", sans-serif';
+    ctx.fillStyle = SOFT;
+    ctx.font = `500 34px ${SANS}`;
     ctx.fillText(d.qrLabel, TEX_W / 2, qy + qs + 132);
     cornerWave(ctx);
   });
@@ -191,7 +185,7 @@ function strapTexture(text: string) {
   c.width = 1024;
   c.height = 96;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#2a4a4d';
+  ctx.fillStyle = INK;
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.globalAlpha = 0.12;
   ctx.fillStyle = '#faf7f0';
@@ -199,11 +193,11 @@ function strapTexture(text: string) {
     ctx.fillRect(0, y, c.width, 1);
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#1e3739';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
   ctx.fillRect(0, 0, c.width, 6);
   ctx.fillRect(0, c.height - 6, c.width, 6);
-  ctx.fillStyle = '#e9e1d2';
-  ctx.font = '600 38px "Schibsted Grotesk", sans-serif';
+  ctx.fillStyle = PAPER;
+  ctx.font = `600 38px ${SANS}`;
   ctx.textBaseline = 'middle';
   // Short and repeated, so the little strap that shows always carries a whole name.
   for (let i = 0; i < 5; i++) {
@@ -236,12 +230,7 @@ function roundedCard() {
 }
 
 export async function mountBadge(host: HTMLElement, d: BadgeData) {
-  await Promise.all([
-    document.fonts.load('700 88px "Schibsted Grotesk"'),
-    document.fonts.load('600 46px "Schibsted Grotesk"'),
-    document.fonts.load('500 40px "Schibsted Grotesk"'),
-    document.fonts.load('400 44px "Schibsted Grotesk"'),
-  ]).catch(() => undefined);
+  await Promise.all([800, 700, 600, 500].map((weight) => document.fonts.load(`${weight} 60px ${SANS}`))).catch(() => undefined);
 
   // Phones and touch devices get a light path: no real-time shadow map, simpler materials,
   // a canvas that scrolls with the page instead of re-rendering on every scroll.
@@ -287,8 +276,8 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
 
   // Card.
   const pvc = lite
-    ? new THREE.MeshStandardMaterial({ color: '#f6f2e9', roughness: 0.42 })
-    : new THREE.MeshPhysicalMaterial({ color: '#f6f2e9', roughness: 0.42, clearcoat: 0.25 });
+    ? new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.42 })
+    : new THREE.MeshPhysicalMaterial({ color: PAPER, roughness: 0.42, clearcoat: 0.25 });
   const body = new THREE.Mesh(roundedCard(), pvc);
   const faceMat = (c: HTMLCanvasElement) => {
     const t = new THREE.CanvasTexture(c);
@@ -345,7 +334,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0075, 12, 40), steel);
   ring.position.y = HOLE_Y + R; // its lowest point passes through the tab's hole
   ring.rotation.y = 1.15;
-  const strapColor = new THREE.MeshStandardMaterial({ color: '#2a4a4d', roughness: 0.9 });
+  const strapColor = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.9 });
   // Strap-end hardware lives with the strap, not the card: it points wherever the strap points.
   // The split ring is the free pivot between the two, as on a real lanyard.
   const loop = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.009, 10, 28), strapColor);
@@ -503,7 +492,7 @@ export async function mountBadge(host: HTMLElement, d: BadgeData) {
     c.height = 360;
     const x = c.getContext('2d')!;
     x.filter = 'blur(18px)';
-    x.fillStyle = 'rgba(15,23,42,1)';
+    x.fillStyle = '#000';
     x.beginPath();
     x.roundRect(40, 40, 176, 280, 16);
     x.fill();

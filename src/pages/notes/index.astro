@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import More from '../../components/More.astro';
 import NoteRow from '../../components/NoteRow.astro';
 import { byTopic, getNotes } from '../../notes';
 import { site } from '../../site';
@@ -7,21 +8,17 @@ import { site } from '../../site';
 const groups = byTopic(await getNotes());
 const FIRST = 5; // notes shown per topic before "more"
 ---
-<Base title={`Notes · ${site.fullName}`} description={site.notesIntro} reader>
+<Base title={`Notes by ${site.fullName}`} description={site.notesIntro} reader>
   <main class="article notes">
-    <p class="kicker">Notes</p>
-    <h1>How I think about building software</h1>
-    <p class="standfirst">{site.notesIntro}</p>
-    {groups.length === 0 && <p>The first notes are on their way.</p>}
+    <h1>Notes</h1>
     {groups.map(([topic, notes]) => (
       <section>
-        <h2 class="section-label">{topic}</h2>
+        <h2>{topic}</h2>
         <ul class="note-list">{notes.slice(0, FIRST).map((n) => <NoteRow n={n} />)}</ul>
         {notes.length > FIRST && (
-          <details class="role-more">
-            <summary>{notes.length - FIRST} more</summary>
+          <More count={notes.length - FIRST}>
             <ul class="note-list">{notes.slice(FIRST).map((n) => <NoteRow n={n} />)}</ul>
-          </details>
+          </More>
         )}
       </section>
     ))}

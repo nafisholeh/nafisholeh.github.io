@@ -41,18 +41,18 @@ const hasNotes = (await getNotes()).length > 0;
       sameAs: [site.links.linkedin, site.links.github],
       knowsAbout: ['AI agents', 'Test automation', 'TypeScript', 'React', 'Node.js', 'GraphQL'],
     })} />}
-    <meta name="theme-color" content={'#f3efe6'} />
+    <meta name="theme-color" content="#ffd11a" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Martian+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=National+Park:wght@400..800&family=Martian+Mono&display=swap"
     />
   </head>
   <body class={reader ? 'reader' : home ? 'home' : ''}>
     <div class="wrap nav-wrap">
       <nav class="nav" aria-label="Main">
-        <a class="brand" href="/">{site.name}<span>.</span></a>
+        <a class="brand" href="/">{site.name}</a>
         <div class="nav-links">
           <a href="/#ai">AI</a>
           <a href="/#work">Case studies</a>

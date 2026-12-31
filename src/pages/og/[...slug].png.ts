@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { illustration } from '../../art';
 import { TOPIC_ART } from '../../notes';
 
-// Share image for LinkedIn and chat apps: the page's illustration on paper. No text, so no font is needed
+// Share image for LinkedIn and chat apps: a drawing in a yellow frame. No text, so no font is needed
 // on the build server; the app shows the title next to the picture.
 export async function getStaticPaths() {
   const work = await getWork();
@@ -17,11 +17,10 @@ export async function getStaticPaths() {
 }
 
 export const GET: APIRoute = async ({ props }) => {
-  const { bg, inner } = illustration(props.art);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-    <rect width="1200" height="630" fill="#f3efe6"/>
-    <rect x="40" y="40" width="1120" height="550" rx="40" fill="${bg}"/>
-    <g transform="translate(40 52.5) scale(1.75)">${inner}</g>
+    <rect width="1200" height="630" fill="#ffd11a"/>
+    <rect x="40" y="40" width="1120" height="550" rx="40" fill="#fdfdfc"/>
+    <g transform="translate(40 52.5) scale(1.75)">${illustration(props.art)}</g>
   </svg>`;
 
   return new Response(new Uint8Array(await sharp(Buffer.from(svg)).png().toBuffer()), { headers: { 'Content-Type': 'image/png' } });

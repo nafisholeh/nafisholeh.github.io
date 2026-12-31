@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import AiTester from '../components/AiTester.astro';
 import Badge from '../components/Badge.astro';
 import CaseRow from '../components/CaseRow.astro';
+import More from '../components/More.astro';
 import NoteRow from '../components/NoteRow.astro';
 import { getNotes } from '../notes';
 import { site } from '../site';
@@ -23,7 +24,7 @@ const notes = await getNotes();
 const plain = site.facts.map((f) => f.replace(/[*_]/g, ''));
 const rich = site.facts.map((f) => f.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/_(.+?)_/g, '<b>$1</b>'));
 ---
-<Base title={`${site.fullName} · ${site.role}`} description={`${site.role}, ${site.years}. ${plain.join(' ')}`} home>
+<Base title={`${site.fullName}, ${site.role}`} description={`${site.role}, ${site.years}. ${plain.join(' ')}`} home>
   <main class="wrap">
     <section class="row hero">
       <Badge />
@@ -41,33 +42,29 @@ const rich = site.facts.map((f) => f.replace(/\*\*(.+?)\*\*/g, '<strong>$1</stro
     <AiTester work={work} />
 
     <section class="row" id="work">
-      <h2>{rest.length} {rest.length < work.length && 'more '}case studies</h2>
+      <h2>{rest.length < work.length ? 'More case studies' : 'Case studies'}</h2>
       <div>
         <ul class="case-list">{first.map((w) => <CaseRow w={w} />)}</ul>
         {more.length > 0 && (
-          <details class="more-cases">
-            <summary><span class="when-closed">Show {more.length} more</span><span class="when-open">Show fewer</span></summary>
+          <More count={more.length} what="case studies" class="more-cases">
             <ul class="case-list">{more.map((w) => <CaseRow w={w} />)}</ul>
-          </details>
+          </More>
         )}
       </div>
     </section>
 
     {notes.length > 0 && (
       <section class="row" id="notes">
-        <h2>Notes: how I think</h2>
+        <h2>Notes</h2>
         <div>
           <ul class="note-list">{notes.slice(0, 3).map((n) => <NoteRow n={n} />)}</ul>
-          <p><a class="btn btn-ghost" href="/notes/">Read all {notes.length} notes</a></p>
+          <p><a class="btn btn-ghost" href="/notes/">See all notes</a></p>
         </div>
       </section>
     )}
 
     <footer class="foot">
-      <span>© {new Date().getFullYear()} {site.fullName}</span>
-      <a href={site.links.github}>GitHub</a>
-      {site.links.linkedin && <a href={site.links.linkedin}>LinkedIn</a>}
-      {site.analytics.key && <span class="foot-note">This site keeps anonymous visit and click stats to improve it. No cookies.</span>}
+      {site.analytics.key && 'I record anonymous visits to improve this site: pages, clicks and scrolling. No cookies.'}
     </footer>
   </main>
   <script>

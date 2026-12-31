@@ -21,8 +21,8 @@ export interface Size {
 }
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-const PAPER = '#f6f2e9';
-const FILLS = ['#dfe8e2', '#c9d9d2', '#afc8c2', '#90b1ad', '#6d9695', '#4c7b7d', '#f0dac9', '#e2b295', '#cd8262'];
+const PAPER = '#fdfdfc';
+const FILLS = ['#f7f2dc', '#fbe9a4', '#fdde62', '#ffd11a', '#ebbd10', '#cda30f', '#ab870f', '#866a0f', '#604c0e'];
 const WATER = 255;
 
 // Stable noise: the map looks the same on every device and in both workers.
@@ -128,8 +128,8 @@ export function* paint(ctx: Ctx, m: MapData, v: View, s: Size, all: boolean) {
   }
   if (v.pick >= 0) {
     trace(ctx, outline(m, Math.floor(v.pick / COLS), v.pick % COLS, v));
-    ctx.fillStyle = '#a8452a';
-    ctx.strokeStyle = '#1f2320';
+    ctx.fillStyle = '#171716';
+    ctx.strokeStyle = PAPER;
     ctx.lineWidth = 2;
     ctx.fill();
     ctx.stroke();

@@ -12,8 +12,6 @@ export const TOPIC_ART: Record<string, string> = {
   Learning: 'idea',
 };
 
-export const readingTime = (n: CollectionEntry<'notes'>) => `${Math.max(1, Math.round((n.body ?? '').split(/\s+/).length / 220))} min read`;
-
 export const getNotes = async () =>
   (await getNoteEntries()).sort((a, b) => b.data.rank - a.data.rank || b.data.date.localeCompare(a.data.date));
 

@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import { getWork } from '../../collections';
 import Base from '../../layouts/Base.astro';
-import { getNotes, readingTime } from '../../notes';
+import { getNotes } from '../../notes';
 
 export async function getStaticPaths() {
   return (await getNotes()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
@@ -11,19 +11,20 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const sources = (await getWork()).filter((w) => entry.data.from.includes(w.id));
+const written = new Date(`${entry.data.date}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 ---
 <Base title={entry.data.title} description={entry.data.summary} image={`/og/notes/${entry.id}.png`} reader>
   <article class="article">
-    <p class="kicker">{entry.data.topic} · {entry.data.date.slice(0, 4)} · {readingTime(entry)}</p>
     <h1>{entry.data.title}</h1>
+    <p class="byline">{written}</p>
     <p class="standfirst">{entry.data.summary}</p>
     <div class="prose"><Content /></div>
     {sources.length > 0 && (
       <aside class="note-from">
-        <h2>Where this comes from</h2>
+        <h2>The work behind this note</h2>
         <ul>{sources.map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}</ul>
       </aside>
     )}
-    <p><a href="/notes/">← All notes</a></p>
+    <p class="back"><a href="/notes/">All notes</a></p>
   </article>
 </Base>

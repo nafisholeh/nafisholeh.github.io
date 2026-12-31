@@ -12,7 +12,7 @@ const bugs = [
 ---
 <noscript><style is:inline>.tester-demo { display: none; }</style></noscript>
 <div class="tester-demo" role="group" aria-label="Demo: an automatic tester uses a small shop, checks four things and keeps a picture of each result">
-  <div class="print tester-print">
+  <div class="tester-print">
     <div class="shop" aria-hidden="true" inert>
       <div class="shop-card">
         <b class="shop-name">Corner Café</b>
@@ -43,7 +43,7 @@ const bugs = [
     <span id="hide-a-bug">Hide a bug in the shop:</span>
     <div role="group" aria-labelledby="hide-a-bug">{bugs.map(([value, label]) => <button type="button" value={value} aria-pressed="false">{label}</button>)}</div>
   </div>
-  <p class="tester-note">The shop is made up for this page and the clicks are scripted. {site.tester.real}</p>
+  <p class="tester-note">The shop is made up and the clicks are scripted. {site.tester.real}</p>
 </div>
 <script>
   import { mountTester } from '../scripts/tester-demo';
