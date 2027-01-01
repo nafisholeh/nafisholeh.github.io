@@ -38,8 +38,9 @@ const hasNotes = (await getNotes()).length > 0;
       alternateName: site.name,
       jobTitle: site.role,
       url: Astro.site,
-      sameAs: [site.links.linkedin, site.links.github],
-      knowsAbout: ['AI agents', 'Test automation', 'TypeScript', 'React', 'Node.js', 'GraphQL'],
+      sameAs: [site.links.linkedin, site.links.github, site.links.scholar],
+      // Only what the CV also says.
+      knowsAbout: ['AI agents', 'Agentic QA', 'Test automation', 'Playwright', 'React', 'React Native', 'Next.js', 'TypeScript', 'Node.js', 'NestJS', 'GraphQL', 'PostgreSQL', 'MongoDB'],
     })} />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

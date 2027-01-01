@@ -5,6 +5,8 @@ export const site = {
   role: 'AI-native full stack engineer',
   years: 'building apps since 2016',
   stack: 'React, React Native, TypeScript, Node.js', // the words recruiters search for, the same as in the CV
+  // Search result and link preview of the home page. Google cuts it after about 155 characters.
+  description: 'AI-native full stack engineer: React, React Native, TypeScript, Node.js. I build what catches the mistakes of AI agents. Before: Exodus, Keller Williams. Remote.',
   // First screen: facts only, no describing myself. **What the eye should catch**, _where_.
   facts: [
     'An AI agent writes most of my code. I build **what catches its mistakes**.',
@@ -50,6 +52,7 @@ export const site = {
   links: {
     github: 'https://github.com/nafisholeh',
     linkedin: 'https://www.linkedin.com/in/rachmad-nafisholeh/',
+    scholar: 'https://scholar.google.com/citations?user=o04WPNoAAAAJ', // only in the person data, for search engines
     cv: '/cv.pdf',
     email: 'rachmadnafisholeh@gmail.com', // the same address as in the CV
   },

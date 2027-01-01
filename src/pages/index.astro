@@ -28,10 +28,9 @@ const picked = site.featured.flatMap((id) => rest.filter((w) => w.id === id));
 const first = picked.length > SHOWN ? [...picked.slice(0, SHOWN - 1), picked.at(-1)!] : picked;
 const more = rest.filter((w) => !first.includes(w));
 const moreNotes = notes.filter((n) => !shown(n.id)).slice(0, 3);
-const plain = site.facts.map((f) => f.replace(/[*_]/g, ''));
 const rich = site.facts.map((f) => f.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/_(.+?)_/g, '<b>$1</b>'));
 ---
-<Base title={`${site.fullName}, ${site.role}`} description={`${site.role}, ${site.years}. ${plain.join(' ')}`} home>
+<Base title={`${site.fullName}, ${site.role}`} description={site.description} home>
   <main class="wrap">
     <section class="row hero">
       <Badge />
